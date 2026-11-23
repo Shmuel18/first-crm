@@ -181,6 +181,17 @@ function NumberCell({
   );
 }
 
+/** YYYY-MM-DD → DD/MM/YY — short enough for the narrow column on a phone. */
+function shortDate(iso: string | null): string {
+  const m = iso?.match(/^\d{2}(\d{2})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/**
+ * Date cell = the branded calendar popover rendered as a field. Not a native
+ * <input type="date">: in this narrow column it clipped its own value on
+ * desktop and showed nothing on the phone.
+ */
 function DateCell({
   value,
   onSave,
@@ -192,36 +203,15 @@ function DateCell({
   label: string;
   disabled?: boolean;
 }) {
-  const [local, setLocal] = useState(value ?? '');
-  const [propRef, setPropRef] = useState(value ?? '');
-  if ((value ?? '') !== propRef) {
-    setPropRef(value ?? '');
-    setLocal(value ?? '');
-  }
   return (
-    <div className="flex items-center gap-1 min-w-0">
-      <input
-        type="date"
-        value={local}
-        dir="ltr"
-        disabled={disabled}
-        onChange={(e) => setLocal(e.target.value)}
-        onBlur={(e) => {
-          const next = e.target.value || null;
-          if (next === value) return;
-          onSave(next);
-        }}
-        className={`${baseInputClass} px-1.5 [&::-webkit-calendar-picker-indicator]:hidden`}
-      />
-      <DatePickerPopover
-        value={local || null}
-        onSelect={(next) => {
-          setLocal(next ?? '');
-          onSave(next);
-        }}
-        label={label}
-        disabled={disabled}
-      />
-    </div>
+    <DatePickerPopover
+      value={value}
+      onSelect={(next) => {
+        if (next !== value) onSave(next);
+      }}
+      label={label}
+      disabled={disabled}
+      fieldText={shortDate(value)}
+    />
   );
 }

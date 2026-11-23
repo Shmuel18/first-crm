@@ -70,10 +70,10 @@ export function CaseExpensesList({ caseId, expenses, canEdit }: Props) {
             description off-screen on mobile. Description takes the remainder. */}
         <table className="w-full text-sm border-separate border-spacing-0 table-fixed">
           <colgroup>
-            <col className="w-32" />
-            <col className="w-24" />
+            <col className="w-[5.5rem] sm:w-28" />
+            <col className="w-[4.5rem] sm:w-24" />
             <col />
-            <col className="w-14" />
+            <col className="w-[4.5rem]" />
           </colgroup>
           <thead>
             <tr className="text-start">

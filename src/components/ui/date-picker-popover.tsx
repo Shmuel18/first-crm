@@ -21,6 +21,13 @@ type Props = {
   /** Accessible label for the trigger button. */
   label: string;
   disabled?: boolean;
+  /**
+   * Render the trigger as a full-width field showing this text (the
+   * formatted date) instead of the bare calendar icon. For tight table
+   * cells, where a native <input type="date"> clips its own value — and on
+   * iOS Safari can render it blank.
+   */
+  fieldText?: string;
 };
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -42,7 +49,7 @@ const END_MONTH = new Date(CURRENT_YEAR + 5, 11);
  * type a date by hand; this component is only the "click the icon to
  * pick visually" affordance.
  */
-export function DatePickerPopover({ value, onSelect, label, disabled }: Props) {
+export function DatePickerPopover({ value, onSelect, label, disabled, fieldText }: Props) {
   const [open, setOpen] = useState(false);
   const locale = useLocale();
   const t = useTranslations('common');
@@ -76,9 +83,21 @@ export function DatePickerPopover({ value, onSelect, label, disabled }: Props) {
               type="button"
               aria-label={label}
               disabled={disabled}
-              className="shrink-0 size-7 rounded inline-flex items-center justify-center text-neutral-500 hover:text-brand-gold-text hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/40 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className={
+                fieldText === undefined
+                  ? 'shrink-0 size-7 rounded inline-flex items-center justify-center text-neutral-500 hover:text-brand-gold-text hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/40 transition disabled:opacity-50 disabled:cursor-not-allowed'
+                  : 'w-full h-9 min-w-0 px-1.5 sm:px-2 rounded-md border border-neutral-200 bg-white shadow-xs inline-flex items-center justify-between gap-1.5 text-sm text-neutral-900 tabular-nums hover:border-brand-gold-text/40 focus-visible:outline-none focus-visible:border-brand-gold-text focus-visible:ring-2 focus-visible:ring-brand-gold-text/40 transition disabled:bg-neutral-50 disabled:text-neutral-500 disabled:shadow-none disabled:cursor-default'
+              }
             >
-              <CalendarIcon aria-hidden="true" className="size-3.5" />
+              {fieldText !== undefined && (
+                <span dir="ltr" className="truncate">
+                  {fieldText}
+                </span>
+              )}
+              <CalendarIcon
+                aria-hidden="true"
+                className={`size-3.5 shrink-0 text-neutral-500 ${fieldText !== undefined ? 'max-sm:hidden' : ''}`}
+              />
             </button>
           }
         />
