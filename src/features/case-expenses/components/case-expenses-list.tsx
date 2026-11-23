@@ -71,9 +71,9 @@ export function CaseExpensesList({ caseId, expenses, canEdit }: Props) {
         <table className="w-full text-sm border-separate border-spacing-0 table-fixed">
           <colgroup>
             <col className="w-[5.5rem] sm:w-28" />
-            <col className="w-[4.5rem] sm:w-24" />
+            <col className="w-20 sm:w-24" />
             <col />
-            <col className="w-[4.5rem]" />
+            <col className="w-16 sm:w-[4.5rem]" />
           </colgroup>
           <thead>
             <tr className="text-start">

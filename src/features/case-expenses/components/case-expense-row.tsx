@@ -174,9 +174,13 @@ function NumberCell({
         inputMode="decimal"
         dir="ltr"
         disabled={disabled}
-        className={`${baseInputClass} px-2.5 text-end`}
+        className={`${baseInputClass} px-1.5 text-end sm:px-2.5`}
       />
-      <CurrencySign />
+      {/* Hidden on phones: the column header already says "amount", and the
+          column is too narrow to spend ~18px on the sign. */}
+      <span className="max-sm:hidden">
+        <CurrencySign />
+      </span>
     </div>
   );
 }
