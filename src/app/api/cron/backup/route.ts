@@ -14,10 +14,12 @@ import { getDriveClientIfConnected } from '@/features/integrations/services/driv
 import { encryptWithKey, encryptWithKeyV2 } from '@/lib/crypto/secrets';
 import { env } from '@/lib/env';
 
-/** Vercel Pro function cap. The backup serializes + encrypts + uploads every
- *  business table; allow the maximum so a single slow Drive hop doesn't fail
- *  the nightly run. Scope this UP if you've moved to streaming. */
-export const maxDuration = 60;
+/** The backup serializes + encrypts + uploads + reads back every business
+ *  table. A normal night takes ~25s, but on 2026-12-16 a slow Drive hop
+ *  pushed it past the old 60s cap and Vercel killed it mid-run (no stamp →
+ *  watchdog email). 300s matches the other heavy crons (ai-digest,
+ *  backfill-drive-folders) and leaves room for the read-back retries. */
+export const maxDuration = 300;
 
 /**
  * Nightly automated backup to Drive (Vercel Cron — see vercel.json).
