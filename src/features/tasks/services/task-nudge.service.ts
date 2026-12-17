@@ -6,7 +6,7 @@ export type TaskNudgeData = { firstName: string | null; openCount: number };
 
 /**
  * Data for the "update your tasks" nudge dialog. The TRIGGER is staleness
- * (at least one pending task overdue / untouched past the business-hours
+ * (at least one open — pending or in-progress — task overdue / untouched past the business-hours
  * window), but the DISPLAYED count is ALL open tasks — Kaufman: seeing
  * "1 task" while two sit open reads as a bug. Returns null when there is
  * nothing to nag about — and on any error (the nudge is best-effort; it
@@ -21,7 +21,7 @@ export async function getTaskNudgeData(): Promise<TaskNudgeData | null> {
     .from('tasks')
     .select('status, due_date, updated_at')
     .eq('assigned_to', userRes.user.id)
-    .eq('status', 'pending')
+    .in('status', ['pending', 'in_progress'])
     .is('deleted_at', null);
   if (error || !tasks) {
     if (error) console.error('[taskNudge] tasks read failed', { code: error.code });

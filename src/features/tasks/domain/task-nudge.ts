@@ -2,7 +2,8 @@
  * When does an assignee deserve the "update your tasks" nudge?
  * Pure domain logic — no I/O, no UI deps.
  *
- * A pending task is "awaiting an update" when:
+ * An open task (pending OR in_progress — "in progress" and then abandoned is
+ * the same neglect) is "awaiting an update" when:
  *  - it has a due date that already passed (the assignee should have completed
  *    or rescheduled it), OR
  *  - it has NO due date — the office's common case (Kaufman rarely sets one) —
@@ -16,6 +17,10 @@
 import { israelWeekday } from '@/lib/utils/israel-time';
 
 export const STALE_BUSINESS_HOURS = 24;
+/** Untouched this long → the person who assigned it is told too (morning email). */
+export const ESCALATE_BUSINESS_HOURS = 48;
+
+const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress']);
 
 const HOUR_MS = 3_600_000;
 // A raw age no weekend can explain away — skip the hour-walk entirely.
@@ -30,24 +35,28 @@ export type NudgeTaskFields = {
 };
 
 /** Whole hours in (from, to] whose end falls on an Israeli business day
- *  (Sun–Thu). Capped at STALE_BUSINESS_HOURS — callers only compare. */
-function elapsedBusinessHours(fromMs: number, toMs: number): number {
-  if (toMs - fromMs >= DEFINITELY_STALE_MS) return STALE_BUSINESS_HOURS;
+ *  (Sun–Thu). Capped at `cap` — callers only compare. */
+function elapsedBusinessHours(fromMs: number, toMs: number, cap: number): number {
+  if (toMs - fromMs >= DEFINITELY_STALE_MS) return cap;
   let count = 0;
   for (let t = fromMs + HOUR_MS; t <= toMs; t += HOUR_MS) {
     const weekday = israelWeekday(new Date(t));
     if (weekday !== FRIDAY && weekday !== SATURDAY) count++;
-    if (count >= STALE_BUSINESS_HOURS) break;
+    if (count >= cap) break;
   }
   return count;
 }
 
-export function isTaskAwaitingUpdate(task: NudgeTaskFields, now: Date = new Date()): boolean {
-  if (task.status !== 'pending') return false;
+export function isTaskAwaitingUpdate(
+  task: NudgeTaskFields,
+  now: Date = new Date(),
+  hours: number = STALE_BUSINESS_HOURS,
+): boolean {
+  if (!OPEN_STATUSES.has(task.status)) return false;
   if (task.due_date) return new Date(task.due_date).getTime() < now.getTime();
   const updatedAt = new Date(task.updated_at).getTime();
   if (!Number.isFinite(updatedAt)) return false;
-  return elapsedBusinessHours(updatedAt, now.getTime()) >= STALE_BUSINESS_HOURS;
+  return elapsedBusinessHours(updatedAt, now.getTime(), hours) >= hours;
 }
 
 export function countTasksAwaitingUpdate(

@@ -3396,6 +3396,22 @@
       "sendFailed": "Failed to send message. Try again.",
       "systemAuthor": "System",
       "unknownAuthor": "Advisor"
+    },
+    "staleEmail": {
+      "subject": "Tasks waiting for you",
+      "heading": "You have tasks waiting",
+      "greeting": "Hi {name},",
+      "intro": "{count, plural, =1 {This task hasn't been updated for over a business day, or its due date has passed:} other {These # tasks haven't been updated for over a business day, or their due date has passed:}}",
+      "cta": "My tasks",
+      "fallbackName": "team",
+      "lastUpdate": "Last updated: {date}",
+      "due": "Due: {date}",
+      "footer": "Automatic email, sent once each morning. To stop it, just update the task: change its status, snooze it or complete it.",
+      "managerSubject": "Tasks untouched for two days",
+      "managerHeading": "Tasks you assigned that weren't handled",
+      "managerIntro": "The tasks you gave these employees haven't been updated for over two business days:",
+      "managerCta": "Open tasks",
+      "managerFooter": "Automatic email, sent once each morning. The employees themselves were reminded after one business day."
     }
   },
   "notifications": {

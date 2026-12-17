@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { countTasksAwaitingUpdate, isTaskAwaitingUpdate } from './task-nudge';
+import {
+  countTasksAwaitingUpdate,
+  ESCALATE_BUSINESS_HOURS,
+  isTaskAwaitingUpdate,
+} from './task-nudge';
 
 // Israel is UTC+3 in August 2026. 2026-08-03 is a Monday, 2026-07-30 a Thursday.
 const pending = (due_date: string | null, updated_at: string) => ({
@@ -60,7 +64,7 @@ describe('isTaskAwaitingUpdate', () => {
     ).toBe(true);
   });
 
-  it('never flags non-pending tasks — snoozing IS an update', () => {
+  it('never flags closed or snoozed tasks — snoozing IS an update', () => {
     for (const status of ['snoozed', 'completed', 'cancelled']) {
       expect(
         isTaskAwaitingUpdate(
@@ -69,6 +73,24 @@ describe('isTaskAwaitingUpdate', () => {
         ),
       ).toBe(false);
     }
+  });
+
+  it('flags an abandoned in-progress task the same way', () => {
+    const task = { status: 'in_progress', due_date: null, updated_at: '2026-08-03T06:00:00Z' };
+    expect(isTaskAwaitingUpdate(task, new Date('2026-08-04T06:00:00Z'))).toBe(true);
+  });
+
+  it('48-business-hour tier for escalation (Mon → Wed, and over a weekend)', () => {
+    const mon = pending(null, '2026-08-03T06:00:00Z'); // Monday 09:00 Israel
+    const at = (iso: string): boolean =>
+      isTaskAwaitingUpdate(mon, new Date(iso), ESCALATE_BUSINESS_HOURS);
+    expect(at('2026-08-04T06:00:00Z')).toBe(false); // 24h — employee only
+    expect(at('2026-08-05T05:59:00Z')).toBe(false);
+    expect(at('2026-08-05T06:00:00Z')).toBe(true); // 48h
+    // Thursday 09:00 → Fri/Sat don't count → 48 business hours lands Monday 09:00.
+    const thu = pending(null, '2026-07-30T06:00:00Z');
+    expect(isTaskAwaitingUpdate(thu, new Date('2026-08-03T05:59:00Z'), 48)).toBe(false);
+    expect(isTaskAwaitingUpdate(thu, new Date('2026-08-03T06:00:00Z'), 48)).toBe(true);
   });
 
   it('ignores an unparseable updated_at instead of nagging', () => {
