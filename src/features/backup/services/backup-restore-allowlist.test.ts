@@ -96,6 +96,7 @@ const EXCLUDED_FROM_BACKUP: Record<string, string> = {
   push_subscriptions: 'device push endpoints — clients re-subscribe',
   case_block_preferences: 'per-user UI layout — cosmetic, re-derivable',
   case_review_state: 'manager unread/viewed timestamps — cosmetic, self-heals next reset',
+  task_board_order: 'per-user card order on the tasks board (mig 260) — cosmetic',
   // simulator reference / market data (mig 106) — seeded or refreshed from source
   approval_rulesets: 'simulator reference data (mig 106), re-seeded',
   bank_offers: 'simulator reference data (mig 106), re-seeded',

@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 
 import Link from 'next/link';
 
-import { useDraggable } from '@dnd-kit/core';
+import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertTriangle, GripVertical, Lock, MessageSquare, UserRoundCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -28,7 +28,9 @@ type Props = {
 export function TaskBoardCard({ task, locale, onOpen, onReassign, onThread }: Props) {
   const t = useTranslations('tasks');
   const tc = useTranslations('common');
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  // Sortable (mig 260): drag up/down inside a column for the personal order,
+  // or into another column to change status.
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
   });
 
@@ -46,6 +48,7 @@ export function TaskBoardCard({ task, locale, onOpen, onReassign, onThread }: Pr
 
   const style: CSSProperties = {
     transform: CSS.Translate.toString(transform),
+    transition,
     opacity: isDragging ? 0.4 : 1,
     borderInlineStartColor: priorityEdgeColor(task.priority),
   };

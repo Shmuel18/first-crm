@@ -3,19 +3,18 @@
 import { useState } from 'react';
 
 import {
+  closestCorners,
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  type DragEndEvent,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import type { Locale } from '@/lib/i18n/direction';
 
-import { changeTaskStatusAction } from '../actions/change-task-status';
+import { BOARD_COLUMNS, useBoardDrag } from '../hooks/use-board-drag';
 import { boardCoordinateGetter } from './board-coordinate-getter';
 import { TaskBoardColumn } from './task-board-column';
 import { TaskFormDialog } from './task-form-dialog';
@@ -23,9 +22,7 @@ import { TaskReassignDialog } from './task-reassign-dialog';
 import { TaskThreadDialog } from './task-thread-dialog';
 import { resolveThreadDialogTask } from '../domain/thread-dialog';
 import { useThreadParam } from '../hooks/use-thread-param';
-import type { TaskStatus, TaskWithRelations } from '../types';
-
-const BOARD_COLUMNS: TaskStatus[] = ['pending', 'in_progress', 'snoozed', 'completed'];
+import type { TaskWithRelations } from '../types';
 
 type Profile = { id: string; first_name: string | null; last_name: string | null };
 type CaseOption = { id: string; case_number: string; label: string };
@@ -38,12 +35,22 @@ type Props = {
   /** A task whose conversation should be open on arrival — the page resolves
    *  `?thread=<id>` (a mention/comment notification's link) into this. */
   initialThreadTask?: TaskWithRelations | null;
+  /** The viewer's personal card order (mig 260); empty = default order. */
+  order?: ReadonlyArray<string>;
 };
 
-export function TasksBoard({ tasks, locale, assignees, cases, initialThreadTask = null }: Props) {
+const NO_ORDER: ReadonlyArray<string> = [];
+
+export function TasksBoard({
+  tasks,
+  locale,
+  assignees,
+  cases,
+  initialThreadTask = null,
+  order = NO_ORDER,
+}: Props) {
   const t = useTranslations('tasks.status');
   const tb = useTranslations('tasks.board');
-  const tc = useTranslations('common');
 
   const [items, setItems] = useState<ReadonlyArray<TaskWithRelations>>(tasks);
   // Reconcile to fresh server data after a revalidation (render-time, no effect).
@@ -52,6 +59,7 @@ export function TasksBoard({ tasks, locale, assignees, cases, initialThreadTask 
     setSyncedRef(tasks);
     setItems(tasks);
   }
+  const { columnTasks, onDragEnd } = useBoardDrag(items, setItems, order);
 
   const [editing, setEditing] = useState<TaskWithRelations | null>(null);
   const [reassignTarget, setReassignTarget] = useState<TaskWithRelations | null>(null);
@@ -74,34 +82,16 @@ export function TasksBoard({ tasks, locale, assignees, cases, initialThreadTask 
     useSensor(KeyboardSensor, { coordinateGetter: boardCoordinateGetter }),
   );
 
-  const onDragEnd = (event: DragEndEvent) => {
-    if (!event.over) return;
-    const taskId = String(event.active.id);
-    const target = String(event.over.id) as TaskStatus;
-    const task = items.find((it) => it.id === taskId);
-    if (!task || task.status === target) return;
-
-    const previous = items;
-    setItems((cur) => cur.map((it) => (it.id === taskId ? { ...it, status: target } : it)));
-
-    void changeTaskStatusAction(taskId, target).then((res) => {
-      if (!res.ok) {
-        setItems(previous);
-        toast.error(tc('saveFailed'));
-      }
-    });
-  };
-
   return (
     <>
-      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {BOARD_COLUMNS.map((status) => (
             <TaskBoardColumn
               key={status}
               status={status}
               label={t(status)}
-              tasks={items.filter((it) => it.status === status)}
+              tasks={columnTasks(status)}
               locale={locale}
               emptyLabel={tb('empty')}
               onOpen={setEditing}

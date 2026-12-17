@@ -5492,6 +5492,32 @@ export type Database = {
           },
         ]
       }
+      task_board_order: {
+        Row: {
+          task_ids: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          task_ids?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          task_ids?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_board_order_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_at: string | null

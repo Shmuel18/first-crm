@@ -1,6 +1,7 @@
 'use client';
 
 import { useDroppable } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 import type { Locale } from '@/lib/i18n/direction';
 
@@ -42,34 +43,36 @@ export function TaskBoardColumn({
     <div
       ref={setNodeRef}
       className={[
-        'rounded-xl border p-2 transition-colors min-h-40',
+        'min-h-40 rounded-xl border p-2 transition-colors',
         isOver ? 'border-brand-gold bg-brand-gold-soft' : 'border-neutral-200 bg-neutral-50/60',
       ].join(' ')}
     >
       <div className="flex items-center gap-2 px-2 py-1.5">
-        <span className="size-2.5 rounded-full shrink-0" style={{ background: ACCENT[status] }} />
+        <span className="size-2.5 shrink-0 rounded-full" style={{ background: ACCENT[status] }} />
         <span className="text-sm font-semibold text-neutral-700">{label}</span>
         <span className="ms-auto text-xs font-medium text-neutral-400 tabular-nums">
           {tasks.length}
         </span>
       </div>
 
-      <div className="space-y-2 mt-1">
-        {tasks.length === 0 ? (
-          <p className="px-2 py-6 text-center text-xs text-neutral-300">{emptyLabel}</p>
-        ) : (
-          tasks.map((task) => (
-            <TaskBoardCard
-              key={task.id}
-              task={task}
-              locale={locale}
-              onOpen={onOpen}
-              onReassign={onReassign}
-              onThread={onThread}
-            />
-          ))
-        )}
-      </div>
+      <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
+        <div className="mt-1 space-y-2">
+          {tasks.length === 0 ? (
+            <p className="px-2 py-6 text-center text-xs text-neutral-300">{emptyLabel}</p>
+          ) : (
+            tasks.map((task) => (
+              <TaskBoardCard
+                key={task.id}
+                task={task}
+                locale={locale}
+                onOpen={onOpen}
+                onReassign={onReassign}
+                onThread={onThread}
+              />
+            ))
+          )}
+        </div>
+      </SortableContext>
     </div>
   );
 }

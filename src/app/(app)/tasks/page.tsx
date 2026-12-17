@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { TasksBoard } from '@/features/tasks/components/tasks-board';
+import { getMyTaskBoardOrder } from '@/features/tasks/services/task-board-order.service';
 import { TasksLayoutToggle } from '@/features/tasks/components/tasks-layout-toggle';
 import { TasksList } from '@/features/tasks/components/tasks-list';
 import { TaskCreateButton } from '@/features/tasks/components/task-create-button';
@@ -89,7 +90,17 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
 
   // The board groups by status into columns, so it needs every status; the
   // status filter only applies to the list view.
-  const [tasks, mineCount, assignedByMeCount, allCount, assignees, cases, caseLabel, threadTask] =
+  const [
+    tasks,
+    mineCount,
+    assignedByMeCount,
+    allCount,
+    assignees,
+    cases,
+    caseLabel,
+    threadTask,
+    boardOrder,
+  ] =
     await Promise.all([
       listTasks({
         view,
@@ -104,6 +115,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
       listCaseOptions(locale),
       caseId ? getCaseNumberLabel(asCaseId(caseId)) : Promise.resolve(null),
       threadId ? getTaskById(threadId) : Promise.resolve(null),
+      display === 'board' ? getMyTaskBoardOrder() : Promise.resolve([]),
     ]);
 
   const visibleTasks = tasks;
@@ -192,6 +204,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           assignees={assignees}
           cases={cases}
           initialThreadTask={threadTask}
+          order={boardOrder}
         />
       ) : (
         <TasksList
