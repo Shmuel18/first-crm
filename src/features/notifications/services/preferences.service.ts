@@ -23,7 +23,7 @@ export async function getMyNotificationPreferences(): Promise<NotificationPrefer
 
   const { data } = await prefsTable(supabase)
     .select(
-      'email_task_assigned, email_task_completed, email_mentions, email_task_reminder, email_case_status_overdue, email_calendar_reminder, email_expense_added',
+      'email_task_assigned, email_task_completed, email_mentions, email_task_reminder, email_case_status_overdue, email_calendar_reminder, email_expense_added, email_stale_tasks',
     )
     .eq('user_id', userRes.user.id)
     .maybeSingle();
@@ -37,6 +37,7 @@ export async function getMyNotificationPreferences(): Promise<NotificationPrefer
     email_case_status_overdue: data.email_case_status_overdue !== false,
     email_calendar_reminder: data.email_calendar_reminder !== false,
     email_expense_added: data.email_expense_added !== false,
+    email_stale_tasks: data.email_stale_tasks !== false,
   };
 }
 

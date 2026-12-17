@@ -2663,6 +2663,7 @@
       "emailTaskReminder": "מייל בתזכורת למשימה",
       "emailCalendarReminder": "מייל בתזכורת מלוח השנה",
       "emailExpenseAdded": "מייל כשנרשמת הוצאה בתיק",
+      "emailStaleTasks": "מייל בוקר על משימות שמחכות לטיפול",
       "emailCaseStatusOverdue": "מייל כשתיק שלי תקוע בשלב מעבר לזמן",
       "saved": "ההעדפות נשמרו",
       "celebrations": {

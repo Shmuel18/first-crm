@@ -4378,6 +4378,7 @@ export type Database = {
         Row: {
           email_calendar_reminder: boolean
           email_expense_added: boolean
+          email_stale_tasks: boolean
           email_case_status_overdue: boolean
           email_mentions: boolean
           email_task_assigned: boolean
@@ -4389,6 +4390,7 @@ export type Database = {
         Insert: {
           email_calendar_reminder?: boolean
           email_expense_added?: boolean
+          email_stale_tasks?: boolean
           email_case_status_overdue?: boolean
           email_mentions?: boolean
           email_task_assigned?: boolean
@@ -4400,6 +4402,7 @@ export type Database = {
         Update: {
           email_calendar_reminder?: boolean
           email_expense_added?: boolean
+          email_stale_tasks?: boolean
           email_case_status_overdue?: boolean
           email_mentions?: boolean
           email_task_assigned?: boolean
@@ -5939,6 +5942,7 @@ export type Database = {
         Args: {
           p_email_calendar_reminder?: boolean
           p_email_expense_added?: boolean
+          p_email_stale_tasks?: boolean
           p_email_case_status_overdue?: boolean
           p_email_mentions?: boolean
           p_email_task_assigned: boolean

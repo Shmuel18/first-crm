@@ -20,7 +20,9 @@ const TASK_COLUMNS =
 const FRIDAY = 5;
 const SATURDAY = 6;
 
-type Person = { email: string; name: string; locale: 'he' | 'en' };
+/** `wantsEmail` false = switched the digest off in Settings (mig 261); the
+ *  person is still loaded so their NAME shows in an assigner's digest. */
+type Person = { email: string; name: string; locale: 'he' | 'en'; wantsEmail: boolean };
 export type StaleTaskEmailResult = {
   skipped?: 'weekend' | 'already_ran' | 'email_off';
   employees: number;
@@ -86,7 +88,7 @@ export async function runStaleTaskEmails(dryRun = false): Promise<StaleTaskEmail
 
   for (const [userId, tasks] of plan.toAssignees) {
     const person = people.get(userId);
-    if (!person) continue;
+    if (!person?.wantsEmail) continue;
     const ctx = await ctxFor(person, clients);
     await send(
       person,
@@ -96,7 +98,7 @@ export async function runStaleTaskEmails(dryRun = false): Promise<StaleTaskEmail
   }
   for (const [userId, perEmployee] of plan.toAssigners) {
     const person = people.get(userId);
-    if (!person) continue;
+    if (!person?.wantsEmail) continue;
     const ctx = await ctxFor(person, clients);
     const sections = [...perEmployee].map(([employeeId, tasks]) => ({
       employee: people.get(employeeId)?.name || ctx.t('fallbackName'),
@@ -127,11 +129,19 @@ async function loadPeople(
     .from('profiles')
     .select('id, email, first_name, last_name, language, is_active')
     .in('id', unique);
+  const { data: prefs } = await admin
+    .from('notification_preferences')
+    .select('user_id, email_stale_tasks')
+    .in('user_id', unique);
+  const optedOut = new Set(
+    (prefs ?? []).filter((r) => r.email_stale_tasks === false).map((r) => r.user_id),
+  );
   const people = new Map<string, Person>();
   for (const p of data ?? []) {
     if (!p.email || p.is_active === false) continue;
     const name = formatPersonName(p.first_name, p.last_name);
-    people.set(p.id, { email: p.email, name, locale: p.language === 'en' ? 'en' : 'he' });
+    const locale = p.language === 'en' ? 'en' : 'he';
+    people.set(p.id, { email: p.email, name, locale, wantsEmail: !optedOut.has(p.id) });
   }
   return people;
 }

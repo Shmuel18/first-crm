@@ -2663,6 +2663,7 @@
       "emailTaskReminder": "Email on task reminders",
       "emailCalendarReminder": "Email on a calendar reminder",
       "emailExpenseAdded": "Email when an expense is recorded on a case",
+      "emailStaleTasks": "Morning email about tasks waiting to be handled",
       "emailCaseStatusOverdue": "Email when one of my cases is overdue in a stage",
       "saved": "Preferences saved",
       "celebrations": {

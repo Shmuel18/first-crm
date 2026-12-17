@@ -31,6 +31,8 @@ export type NotificationPreferences = {
   email_calendar_reminder: boolean;
   /** Owner alert when someone records a case expense (migration 255). */
   email_expense_added: boolean;
+  /** Morning digest of tasks nobody touched (migration 261). */
+  email_stale_tasks: boolean;
 };
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
@@ -41,6 +43,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   email_case_status_overdue: true,
   email_calendar_reminder: true,
   email_expense_added: true,
+  email_stale_tasks: true,
 };
 
 /**
