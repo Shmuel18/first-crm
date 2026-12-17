@@ -27,6 +27,8 @@ type Props = {
   statuses: ReadonlyArray<SlaStatusRow>;
   /** Whether to render the SLA section at all. */
   showSla: boolean;
+  /** Owner-only: the switch for the morning stale-task email. */
+  showStaleTasks: boolean;
   locale: 'he' | 'en';
 };
 
@@ -53,7 +55,14 @@ function seedSla(
  * reset and a validation error keeps the user's input — which is also why
  * update-notifications no longer needs `revalidatePath`.
  */
-export function NotificationsForm({ preferences, thresholds, statuses, showSla, locale }: Props) {
+export function NotificationsForm({
+  preferences,
+  thresholds,
+  statuses,
+  showSla,
+  showStaleTasks,
+  locale,
+}: Props) {
   const t = useTranslations('settings.notifications');
   const tSla = useTranslations('settings.sla');
   const tc = useTranslations('common');
@@ -144,12 +153,14 @@ export function NotificationsForm({ preferences, thresholds, statuses, showSla, 
             checked={email.email_expense_added}
             onCheckedChange={(next) => setEmail((v) => ({ ...v, email_expense_added: next }))}
           />
-          <ToggleRow
-            name="email_stale_tasks"
-            label={t('emailStaleTasks')}
-            checked={email.email_stale_tasks}
-            onCheckedChange={(next) => setEmail((v) => ({ ...v, email_stale_tasks: next }))}
-          />
+          {showStaleTasks && (
+            <ToggleRow
+              name="email_stale_tasks"
+              label={t('emailStaleTasks')}
+              checked={email.email_stale_tasks}
+              onCheckedChange={(next) => setEmail((v) => ({ ...v, email_stale_tasks: next }))}
+            />
+          )}
           <ToggleRow
             name="email_case_status_overdue"
             label={t('emailCaseStatusOverdue')}

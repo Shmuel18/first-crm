@@ -6,7 +6,7 @@ import { getMyNotificationPreferences } from '@/features/notifications/services/
 import { PushToggle } from '@/features/notifications/components/push-toggle';
 import { NotificationsForm } from '@/features/settings/components/notifications-form';
 import { getSlaThresholds, listSlaStatuses } from '@/features/settings/services/sla.service';
-import { isCurrentUserAdmin } from '@/lib/auth/permissions';
+import { isCurrentUserAdmin, isCurrentUserOwner } from '@/lib/auth/permissions';
 import { parseLocale } from '@/lib/i18n/direction';
 import { createClient } from '@/lib/supabase/server';
 
@@ -29,6 +29,8 @@ export default async function NotificationSettingsPage() {
 
   const t = await getTranslations('settings.notifications');
   const isAdmin = await isCurrentUserAdmin();
+  // Only the owner may switch off the morning stale-task email (Kaufman's call).
+  const isOwner = await isCurrentUserOwner();
 
   // SLA data fetched in parallel only for admins — non-admins never see the
   // section so there's no point spending the round-trips.
@@ -54,6 +56,7 @@ export default async function NotificationSettingsPage() {
         thresholds={thresholds}
         statuses={statuses}
         showSla={isAdmin}
+        showStaleTasks={isOwner}
         locale={locale}
       />
     </div>

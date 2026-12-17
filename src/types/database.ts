@@ -4771,6 +4771,7 @@ export type Database = {
           role_id: string | null
           auto_clock_in: boolean
           can_view_attendance: boolean
+          is_owner: boolean
           time_tracked: boolean
           updated_at: string
           updated_by: string | null
@@ -4794,6 +4795,7 @@ export type Database = {
           role_id?: string | null
           auto_clock_in?: boolean
           can_view_attendance?: boolean
+          is_owner?: boolean
           time_tracked?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -4817,6 +4819,7 @@ export type Database = {
           role_id?: string | null
           auto_clock_in?: boolean
           can_view_attendance?: boolean
+          is_owner?: boolean
           time_tracked?: boolean
           updated_at?: string
           updated_by?: string | null

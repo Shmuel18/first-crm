@@ -1,6 +1,6 @@
 'use server';
 
-import { isCurrentUserAdmin } from '@/lib/auth/permissions';
+import { isCurrentUserAdmin, isCurrentUserOwner } from '@/lib/auth/permissions';
 import { createClient } from '@/lib/supabase/server';
 import { formDataToObject, formDataToValues } from '@/lib/utils/form-data';
 import { resolveSchemaErrors } from '@/lib/validators/i18n-errors';
@@ -86,7 +86,9 @@ export async function updateNotificationsAction(
     p_email_case_status_overdue: formData.has('email_case_status_overdue'),
     p_email_calendar_reminder: formData.has('email_calendar_reminder'),
     p_email_expense_added: formData.has('email_expense_added'),
-    p_email_stale_tasks: formData.has('email_stale_tasks'),
+    // Owner-only switch: everyone else always stays ON (the email service
+    // also ignores a non-owner's opt-out, so a crafted POST changes nothing).
+    p_email_stale_tasks: (await isCurrentUserOwner()) ? formData.has('email_stale_tasks') : true,
     // Conditional: admin who skipped SLA entirely (e.g., no `sla_*` fields)
     // sends null → RPC skips the SLA block. Admin who included SLA sends
     // the merge-patch object.

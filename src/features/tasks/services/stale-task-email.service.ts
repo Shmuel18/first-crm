@@ -20,7 +20,8 @@ const TASK_COLUMNS =
 const FRIDAY = 5;
 const SATURDAY = 6;
 
-/** `wantsEmail` false = switched the digest off in Settings (mig 261); the
+/** `wantsEmail` false = the OWNER switched the digest off in Settings (mig 261;
+ *  only the owner may — a non-owner's opt-out is ignored here); the
  *  person is still loaded so their NAME shows in an assigner's digest. */
 type Person = { email: string; name: string; locale: 'he' | 'en'; wantsEmail: boolean };
 export type StaleTaskEmailResult = {
@@ -127,7 +128,7 @@ async function loadPeople(
   if (unique.length === 0) return new Map();
   const { data } = await admin
     .from('profiles')
-    .select('id, email, first_name, last_name, language, is_active')
+    .select('id, email, first_name, last_name, language, is_active, is_owner')
     .in('id', unique);
   const { data: prefs } = await admin
     .from('notification_preferences')
@@ -141,7 +142,12 @@ async function loadPeople(
     if (!p.email || p.is_active === false) continue;
     const name = formatPersonName(p.first_name, p.last_name);
     const locale = p.language === 'en' ? 'en' : 'he';
-    people.set(p.id, { email: p.email, name, locale, wantsEmail: !optedOut.has(p.id) });
+    people.set(p.id, {
+      email: p.email,
+      name,
+      locale,
+      wantsEmail: !(p.is_owner && optedOut.has(p.id)),
+    });
   }
   return people;
 }
