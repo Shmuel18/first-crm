@@ -2415,7 +2415,8 @@
       "recycleBin": "Deleted cases",
       "backup": "Backup & restore",
       "agreement": "Engagement agreement",
-      "contacts": "Professional contacts"
+      "contacts": "Professional contacts",
+      "sentMessages": "Sent messages"
     },
     "simulators": {
       "pageTitle": "Simulator settings",
@@ -3825,5 +3826,28 @@
       "unauthorized": "You don't have permission for this",
       "failed": "Saving failed. Try again."
     }
+  },
+  "sentMessages": {
+    "title": "Sent messages",
+    "subtitle": "Every email and WhatsApp message sent to clients from the system",
+    "scopeAll": "Showing the whole office's messages.",
+    "scopeOwn": "Showing the messages you sent.",
+    "searchPlaceholder": "Search by client, subject, recipient or content",
+    "channelLabel": "Type",
+    "channelAll": "Email & WhatsApp",
+    "channelEmail": "Email",
+    "channelWhatsapp": "WhatsApp",
+    "senderLabel": "Sender",
+    "senderAll": "All staff",
+    "from": "From",
+    "to": "To",
+    "clear": "Clear filters",
+    "count": "{shown, plural, =1 {1 message} other {# messages}} of {total}",
+    "empty": "No messages have been sent to clients from the system yet.",
+    "emptyFiltered": "No messages match the filters.",
+    "truncated": "Showing the latest 1,000 messages only.",
+    "sentBy": "Sent by {name}",
+    "unknownSender": "Unknown user",
+    "unknownClient": "Case"
   }
 }

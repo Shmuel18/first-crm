@@ -2415,7 +2415,8 @@
       "recycleBin": "ארכיון מחוקים",
       "backup": "גיבוי ושחזור",
       "agreement": "הסכם התקשרות",
-      "contacts": "אנשי קשר מקצועיים"
+      "contacts": "אנשי קשר מקצועיים",
+      "sentMessages": "הודעות יוצאות"
     },
     "simulators": {
       "pageTitle": "הגדרות סימולטור",
@@ -3825,5 +3826,28 @@
       "unauthorized": "אין לך הרשאה לזה",
       "failed": "השמירה נכשלה. נסה שוב."
     }
+  },
+  "sentMessages": {
+    "title": "הודעות יוצאות",
+    "subtitle": "כל המיילים וההודעות בוואטסאפ שנשלחו ללקוחות מתוך המערכת",
+    "scopeAll": "מוצגות ההודעות של כל המשרד.",
+    "scopeOwn": "מוצגות ההודעות שאתה שלחת.",
+    "searchPlaceholder": "חיפוש לפי לקוח, נושא, נמען או תוכן",
+    "channelLabel": "סוג",
+    "channelAll": "מייל וּוואטסאפ",
+    "channelEmail": "מייל",
+    "channelWhatsapp": "וואטסאפ",
+    "senderLabel": "שולח",
+    "senderAll": "כל העובדים",
+    "from": "מתאריך",
+    "to": "עד תאריך",
+    "clear": "ניקוי סינון",
+    "count": "{shown, plural, =1 {הודעה אחת} other {# הודעות}} מתוך {total}",
+    "empty": "עוד לא נשלחו הודעות ללקוחות מהמערכת.",
+    "emptyFiltered": "אין הודעות שמתאימות לסינון.",
+    "truncated": "מוצגות 1,000 ההודעות האחרונות בלבד.",
+    "sentBy": "נשלח ע\"י {name}",
+    "unknownSender": "משתמש לא ידוע",
+    "unknownClient": "תיק"
   }
 }

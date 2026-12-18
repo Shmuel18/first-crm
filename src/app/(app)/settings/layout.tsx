@@ -16,6 +16,7 @@ import {
   Upload,
   UserCog,
   Users,
+  Send,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
@@ -56,6 +57,8 @@ const NAV_SECTIONS: SettingsNavSection[] = [
       { href: '/settings/security', labelKey: 'security', icon: ShieldCheck },
       { href: '/settings/notifications', labelKey: 'notifications', icon: Bell },
       { href: '/settings/display', labelKey: 'display', icon: LayoutGrid },
+      // Everyone: their own sent client messages; the owner sees the whole office.
+      { href: '/settings/sent-messages', labelKey: 'sentMessages', icon: Send },
     ],
   },
   {
