@@ -36,6 +36,8 @@ type SettingsNavItem = {
   /** Granular permission gate; aligns the nav with the route's own check. */
   permission?: string;
   disabled?: boolean;
+  /** Phone only: on desktop the page has its own sidebar entry. */
+  mobileOnly?: boolean;
 };
 
 type SettingsNavSection = {
@@ -57,8 +59,9 @@ const NAV_SECTIONS: SettingsNavSection[] = [
       { href: '/settings/security', labelKey: 'security', icon: ShieldCheck },
       { href: '/settings/notifications', labelKey: 'notifications', icon: Bell },
       { href: '/settings/display', labelKey: 'display', icon: LayoutGrid },
-      // Everyone: their own sent client messages; the owner sees the whole office.
-      { href: '/settings/sent-messages', labelKey: 'sentMessages', icon: Send },
+      // Lives in the sidebar on desktop; the phone tab bar has no room for it,
+      // so it is reachable from here there.
+      { href: '/sent-messages', labelKey: 'sentMessages', icon: Send, mobileOnly: true },
     ],
   },
   {
@@ -159,13 +162,20 @@ export default async function SettingsLayout({
                     </div>
                   );
                 }
-                return (
+                const link = (
                   <SettingsNavLink
                     key={item.href}
                     href={item.href}
                     label={t(item.labelKey)}
                     icon={<Icon className="size-4" />}
                   />
+                );
+                return item.mobileOnly ? (
+                  <div key={item.href} className="md:hidden">
+                    {link}
+                  </div>
+                ) : (
+                  link
                 );
               })}
             </div>
