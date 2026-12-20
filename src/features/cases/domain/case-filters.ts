@@ -42,13 +42,21 @@ function isTargetDateFilter(value: string): value is TargetDateFilter {
   return (TARGET_DATE_FILTER_VALUES as readonly string[]).includes(value);
 }
 
-export type CaseView = 'active' | 'archive' | 'leads';
+export type CaseView = 'attention' | 'active' | 'archive' | 'leads';
+
+export const CASE_VIEWS: readonly CaseView[] = ['attention', 'active', 'archive', 'leads'];
+
+/** Managers land on "needs attention"; everyone else on the full active list. */
+export function defaultCaseView(isManager: boolean): CaseView {
+  return isManager ? 'attention' : 'active';
+}
 
 export function parseCaseView(
   sp: Record<string, string | string[] | undefined>,
+  fallback: CaseView = 'active',
 ): CaseView {
   const v = first(sp.view);
-  return v === 'archive' || v === 'leads' ? v : 'active';
+  return CASE_VIEWS.find((view) => view === v) ?? fallback;
 }
 
 export function parseDashboardFilters(

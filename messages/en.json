@@ -1304,11 +1304,17 @@
       "night": "Good night"
     },
     "viewTabs": {
+      "attention": "Needs attention",
+      "attentionEmpty": "No cases need attention right now",
       "active": "Active cases",
       "leads": "Leads",
       "archive": "Archive",
       "groupLabel": "Cases view",
       "leadsEmpty": "No leads to show"
+    },
+    "attentionReasons": {
+      "overdue_untouched": "Past target, untouched 2 weeks",
+      "open_task": "Open task"
     },
     "filters": {
       "search": "Search by name / ID / number / phone",

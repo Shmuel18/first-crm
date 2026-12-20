@@ -13,6 +13,7 @@ import { formatDateShort } from '@/lib/utils/format-date';
 
 import { canEditCaseRow, type CaseEditGate } from '../domain/case-edit-gate';
 
+import { AttentionReasonChips } from './attention-reason-chips';
 import { EditableAdvisorCell } from './editable-advisor-cell';
 import { EditableStatusCell } from './editable-status-cell';
 import { EditableTargetDateCell } from './editable-target-date-cell';
@@ -104,6 +105,11 @@ export function CaseTableRow({ row, statusOptions, bankOptions, advisorOptions, 
             )}
           </span>
         </span>
+        {row.attentionReasons.length > 0 && (
+          <span className="mt-1 block">
+            <AttentionReasonChips reasons={row.attentionReasons} />
+          </span>
+        )}
       </td>
 
       <td className="px-4 py-3 text-sm text-neutral-700 tabular-nums">

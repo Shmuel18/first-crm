@@ -11,6 +11,7 @@ import { DashboardUrlMemory } from '@/features/cases/components/dashboard-url-me
 import { DashboardViewSelector } from '@/features/cases/components/dashboard-view-selector';
 import { DashboardWelcomeBanner } from '@/features/cases/components/dashboard-welcome-banner';
 import {
+  defaultCaseView,
   distinctCaseValues,
   filterCases,
   parseCaseView,
@@ -18,6 +19,7 @@ import {
 } from '@/features/cases/domain/case-filters';
 import { AUTO_ARCHIVED_STATUS_KEYS } from '@/features/cases/domain/case-state';
 import { NlQueryBar } from '@/features/cases/components/nl-query-bar';
+import { getAttentionReasons } from '@/features/cases/services/case-attention.service';
 import { getUnreadCaseIds } from '@/features/cases/services/case-review.service';
 import { getCasesDashboardBootstrap } from '@/features/cases/services/cases-dashboard-bootstrap.service';
 import { listCases } from '@/features/cases/services/cases.service';
@@ -42,10 +44,13 @@ function EmptyMessage({ text }: { text: string }) {
 
 export default async function CasesListPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const view = parseCaseView(sp);
+  // Which rows to FETCH only depends on an explicit leads/archive param; the
+  // default tab (attention for managers, active otherwise) is resolved below
+  // once the role is known — both default tabs read the same active set.
+  const fetchView = parseCaseView(sp);
   const filters = parseDashboardFilters(sp);
 
-  const isArchive = view === 'archive';
+  const isArchive = fetchView === 'archive';
   // Fetch the full active/archive set (no SQL pagination). At Kaufman scale
   // (~80 cases) this is one cheap query, and it lets the instant client-side
   // search (name / national-id / case-number), the column sort, and the
@@ -53,7 +58,7 @@ export default async function CasesListPage({ searchParams }: Props) {
   // loaded page. Revisit (move search server-side) only if the book ever
   // grows into the many hundreds.
   const casesPromise =
-    view === 'leads'
+    fetchView === 'leads'
       ? null
       : timeAsync(
           'cases.page.listCases',
@@ -67,14 +72,16 @@ export default async function CasesListPage({ searchParams }: Props) {
               isArchived: isArchive,
               statusIds: filters.stage,
             }),
-          { view },
+          { view: fetchView },
         );
   const leadsPromise =
-    view === 'leads' ? timeAsync('cases.page.listLeads', () => listLeads(), { view }) : null;
+    fetchView === 'leads'
+      ? timeAsync('cases.page.listLeads', () => listLeads(), { view: fetchView })
+      : null;
 
   const [bootstrap, t, leads, isManager, editPerms, currentUser, aiSettings, canUseNlQueries] =
     await Promise.all([
-      timeAsync('cases.page.bootstrap', () => getCasesDashboardBootstrap(), { view }),
+      timeAsync('cases.page.bootstrap', () => getCasesDashboardBootstrap(), { view: fetchView }),
       getTranslations('dashboard'),
       leadsPromise,
       isCurrentUserAdmin(),
@@ -85,6 +92,8 @@ export default async function CasesListPage({ searchParams }: Props) {
     ]);
   // "Ask the system" (ai-v2-spec.md §5) — flag+permission gated; off means
   // the dashboard renders pixel-identical to today (§0.1).
+  const defaultView = defaultCaseView(isManager);
+  const view = parseCaseView(sp, defaultView);
   const showNlQuery = canUseNlQueries && isAiFeatureActive(aiSettings, 'nl_queries');
 
   const {
@@ -110,6 +119,7 @@ export default async function CasesListPage({ searchParams }: Props) {
 
   let chrome: React.ReactNode = null;
   let scrollContent: React.ReactNode;
+  let attentionCount = 0;
   if (view === 'leads') {
     const leadRows = leads ?? [];
     chrome = <LeadsToolbar assignees={advisorOptions} />;
@@ -134,6 +144,11 @@ export default async function CasesListPage({ searchParams }: Props) {
     // Manager-only unread stars (mig 219): [] for everyone else / when off.
     // Not in the archive view — stars are about the ACTIVE working set.
     const unreadCaseIds = isArchive ? [] : await getUnreadCaseIds(cases, isManager);
+    // "Needs attention" tab: only cases with a reason to act, each labelled.
+    const attention =
+      view === 'attention' ? await getAttentionReasons(cases) : undefined;
+    const listed = attention ? cases.filter((c) => c.id in attention) : cases;
+    if (attention) attentionCount = listed.length;
     // The filters, the column sort, and the header search box all operate
     // over the full set fetched above. Closed/frozen/stuck cases auto-archive
     // (migrations 226/227), so the active fetch already excludes them.
@@ -144,7 +159,7 @@ export default async function CasesListPage({ searchParams }: Props) {
     // sorted order into the rows, so cancelling the sort (3rd header click)
     // left the list exactly as it was until a manual page refresh. The client
     // reads the URL during SSR as well, so the first paint is still ordered.
-    const visible = filterCases(cases, filters);
+    const visible = filterCases(listed, filters);
     // Free-text picker options, derived from the loaded set (no extra query).
     // Referrer stays manager-only; the insurance agent is open to everyone —
     // the list can only contain agents from cases the viewer already sees.
@@ -177,6 +192,8 @@ export default async function CasesListPage({ searchParams }: Props) {
     scrollContent =
       cases.length === 0 ? (
         <CasesEmptyState />
+      ) : listed.length === 0 ? (
+        <EmptyMessage text={t('viewTabs.attentionEmpty')} />
       ) : visible.length === 0 ? (
         <div className="px-6 py-12 text-center">
           <p className="text-sm text-neutral-500">{t('filters.noMatches')}</p>
@@ -199,6 +216,7 @@ export default async function CasesListPage({ searchParams }: Props) {
               canViewAll={canViewAll}
               editGate={editGate}
               unreadCaseIds={unreadCaseIds}
+              attentionReasons={attention}
             />
           </div>
           <div className="hidden xl:block">
@@ -210,6 +228,7 @@ export default async function CasesListPage({ searchParams }: Props) {
               canViewAll={canViewAll}
               editGate={editGate}
               unreadCaseIds={unreadCaseIds}
+              attentionReasons={attention}
             />
           </div>
         </>
@@ -227,6 +246,9 @@ export default async function CasesListPage({ searchParams }: Props) {
       <DashboardUrlMemory />
       <DashboardWelcomeBanner firstName={profile?.first_name ?? ''} />
       <DashboardViewSelector
+        defaultView={defaultView}
+        showAttention={isManager}
+        attentionCount={attentionCount}
         activeCount={counts.active}
         archivedCount={counts.archived}
         leadsCount={leadsCount}

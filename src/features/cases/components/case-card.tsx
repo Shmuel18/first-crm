@@ -10,6 +10,7 @@ import { parseLocale } from '@/lib/i18n/direction';
 
 import { canEditCaseRow, type CaseEditGate } from '../domain/case-edit-gate';
 
+import { AttentionReasonChips } from './attention-reason-chips';
 import { EditableAdvisorCell } from './editable-advisor-cell';
 import { EditableStatusCell } from './editable-status-cell';
 import { EditableTargetDateCell } from './editable-target-date-cell';
@@ -110,6 +111,12 @@ export function CaseCard({ row, statusOptions, advisorOptions, canViewAll, editG
           />
         </span>
       </div>
+
+      {row.attentionReasons.length > 0 && (
+        <div className="mt-1.5">
+          <AttentionReasonChips reasons={row.attentionReasons} />
+        </div>
+      )}
 
       <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
         <Field label={t('columns.nationalId')} value={row.nationalId} />

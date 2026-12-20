@@ -12,6 +12,7 @@ import {
   type CaseSort,
   type SortDir,
 } from '../domain/case-sort';
+import type { AttentionReason } from '../domain/case-attention';
 import type { CaseEditGate } from '../domain/case-edit-gate';
 import { useCaseQueryFilter } from '../hooks/use-case-query-filter';
 import type { CaseWithRelations } from '../types';
@@ -38,6 +39,8 @@ type Props = {
   editGate: CaseEditGate;
   // Manager-only: case ids to flag with the unread star. Empty otherwise.
   unreadCaseIds?: ReadonlyArray<string>;
+  // "Needs attention" tab: case id → reasons, rendered as chips on the row.
+  attentionReasons?: Readonly<Record<string, AttentionReason[]>>;
 };
 
 /**
@@ -45,7 +48,7 @@ type Props = {
  * so on small screens we render one card per case. Status, target date and
  * advisor are editable inline on each card (see CaseCard).
  */
-export function CasesCardList({ cases, statusOptions, advisorOptions, canViewAll, editGate, unreadCaseIds }: Props) {
+export function CasesCardList({ cases, statusOptions, advisorOptions, canViewAll, editGate, unreadCaseIds, attentionReasons }: Props) {
   const t = useTranslations('dashboard');
   const filtered = useCaseQueryFilter(cases);
   const unreadSet = useMemo(() => new Set(unreadCaseIds ?? []), [unreadCaseIds]);
@@ -81,7 +84,7 @@ export function CasesCardList({ cases, statusOptions, advisorOptions, canViewAll
       {ordered.map((c, index) => (
         <li key={c.id}>
           <CaseCard
-            row={toRowData(c, index + 1, unreadSet)}
+            row={toRowData(c, index + 1, unreadSet, attentionReasons)}
             statusOptions={statusOptions}
             advisorOptions={advisorOptions}
             canViewAll={canViewAll}

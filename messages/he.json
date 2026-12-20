@@ -1304,11 +1304,17 @@
       "night": "לילה טוב"
     },
     "viewTabs": {
+      "attention": "לטיפול",
+      "attentionEmpty": "אין כרגע תיקים שדורשים טיפול",
       "active": "תיקים פעילים",
       "leads": "לידים",
       "archive": "ארכיון",
       "groupLabel": "תצוגת תיקים",
       "leadsEmpty": "אין לידים להצגה"
+    },
+    "attentionReasons": {
+      "overdue_untouched": "עבר היעד ולא נגעו שבועיים",
+      "open_task": "משימה פתוחה"
     },
     "filters": {
       "search": "חיפוש לפי שם / ת״ז / מספר / טלפון",

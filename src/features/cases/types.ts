@@ -1,5 +1,7 @@
 import type { Database } from '@/types/database';
 
+import type { AttentionReason } from './domain/case-attention';
+
 // Re-exports from branded type primitives - keeps imports nearby in feature files
 export type {
   CaseId,
@@ -106,6 +108,8 @@ export type CaseTableRowData = {
   /** Manager-only: not opened since the current reset boundary (mig 219). Always
    *  false for non-managers and when the feature is off. Drives the unread star. */
   isUnread: boolean;
+  /** "Needs attention" tab only: why the case is listed. Empty elsewhere. */
+  attentionReasons: AttentionReason[];
   updatedAt: string;
 };
 

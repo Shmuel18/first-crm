@@ -2,6 +2,8 @@ import { formatPersonName } from '@/lib/utils/person-name';
 
 import type { CaseTableRowData, CaseWithRelations } from '../types';
 
+import type { AttentionReason } from './case-attention';
+
 import {
   getCaseClientLabel,
   getPrimaryBank,
@@ -21,6 +23,7 @@ export function toRowData(
   c: CaseWithRelations,
   index: number,
   unreadIds?: ReadonlySet<string>,
+  attention?: Readonly<Record<string, AttentionReason[]>>,
 ): CaseTableRowData {
   const advisorName =
     formatPersonName(c.assigned_advisor?.first_name, c.assigned_advisor?.last_name) || null;
@@ -53,6 +56,7 @@ export function toRowData(
     isFrozen: isFrozenCase(c),
     targetDateExempt: isTargetDateExemptStatusKey(c.status?.key),
     isUnread: unreadIds?.has(c.id) ?? false,
+    attentionReasons: attention?.[c.id] ?? [],
     updatedAt: c.updated_at,
   };
 }

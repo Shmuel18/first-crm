@@ -13,6 +13,7 @@ import {
   type SortColumn,
   type SortDir,
 } from '../domain/case-sort';
+import type { AttentionReason } from '../domain/case-attention';
 import type { CaseEditGate } from '../domain/case-edit-gate';
 import { useCaseQueryFilter } from '../hooks/use-case-query-filter';
 import { useRowDensity } from '../hooks/use-row-density';
@@ -40,6 +41,8 @@ type Props = {
   editGate: CaseEditGate;
   // Manager-only: case ids to flag with the unread star. Empty otherwise.
   unreadCaseIds?: ReadonlyArray<string>;
+  // "Needs attention" tab: case id → reasons, rendered as chips on the row.
+  attentionReasons?: Readonly<Record<string, AttentionReason[]>>;
 };
 
 const SORT_DIRS: SortDir[] = ['asc', 'desc'];
@@ -68,7 +71,7 @@ function readSavedSort(): { col: SortColumn; dir: SortDir } | null {
   }
 }
 
-export function CasesTable({ cases, statusOptions, bankOptions, advisorOptions, canViewAll, editGate, unreadCaseIds }: Props) {
+export function CasesTable({ cases, statusOptions, bankOptions, advisorOptions, canViewAll, editGate, unreadCaseIds, attentionReasons }: Props) {
   const t = useTranslations('dashboard.columns');
   const tf = useTranslations('dashboard.filters');
   const filtered = useCaseQueryFilter(cases);
@@ -223,7 +226,7 @@ export function CasesTable({ cases, statusOptions, bankOptions, advisorOptions, 
           {ordered.map((c, index) => (
             <CaseTableRow
               key={c.id}
-              row={toRowData(c, index + 1, unreadSet)}
+              row={toRowData(c, index + 1, unreadSet, attentionReasons)}
               statusOptions={statusOptions}
               bankOptions={bankOptions}
               advisorOptions={advisorOptions}

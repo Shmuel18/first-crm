@@ -4,17 +4,24 @@ import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsString, parseAsStringEnum, useQueryState } from 'nuqs';
 
-import type { CaseView } from '../domain/case-filters';
+import { CASE_VIEWS, type CaseView } from '../domain/case-filters';
 
 type Props = {
+  /** Tab shown when the URL has no `view` (must match the server's default). */
+  defaultView: CaseView;
+  /** Manager-only "needs attention" tab. */
+  showAttention: boolean;
+  /** Listed cases; only known while that tab is open (0 hides the badge). */
+  attentionCount: number;
   activeCount: number;
   leadsCount?: number;
   archivedCount?: number;
 };
 
-const VIEWS: CaseView[] = ['active', 'archive', 'leads'];
-
 export function DashboardViewSelector({
+  defaultView,
+  showAttention,
+  attentionCount,
   activeCount,
   leadsCount = 0,
   archivedCount = 0,
@@ -23,7 +30,7 @@ export function DashboardViewSelector({
   const tf = useTranslations('dashboard.filters');
   const [view, setView] = useQueryState(
     'view',
-    parseAsStringEnum(VIEWS).withDefault('active').withOptions({ shallow: false }),
+    parseAsStringEnum([...CASE_VIEWS]).withDefault(defaultView).withOptions({ shallow: false }),
   );
   // Same `q` param the table/cards filter on (see useCaseQueryFilter); shallow
   // update keeps typing instant with no server round-trip.
@@ -46,6 +53,14 @@ export function DashboardViewSelector({
         aria-label={t('groupLabel')}
         className="inline-flex items-center bg-neutral-100 rounded-lg p-0.5"
       >
+        {showAttention && (
+          <ViewTab
+            label={t('attention')}
+            count={attentionCount}
+            active={view === 'attention'}
+            onClick={() => setView('attention')}
+          />
+        )}
         <ViewTab
           label={t('active')}
           count={activeCount}
