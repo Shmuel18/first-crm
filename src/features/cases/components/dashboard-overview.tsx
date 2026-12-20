@@ -16,7 +16,8 @@ type Props = {
 /**
  * Server half of the dashboard overview: fetches the counts through services
  * and hands plain tiles to the client renderer. A manager sees every
- * employee's open-task count; anyone else sees only their own tile.
+ * employee's open-task count; anyone else sees only their own tile. Zero-count employees are
+ * omitted.
  */
 export async function DashboardOverview({ stages, advisors, isManager, currentUserId }: Props) {
   const [statusIds, taskCounts] = await Promise.all([
@@ -26,8 +27,14 @@ export async function DashboardOverview({ stages, advisors, isManager, currentUs
   const people = isManager ? advisors : advisors.filter((a) => a.id === currentUserId);
   return (
     <DashboardOverviewTiles
-      stages={countCasesByStage(statusIds, stages).map((s) => ({ id: s.id, label: s.name_he, count: s.count }))}
-      employees={people.map((a) => ({
+      stages={countCasesByStage(statusIds, stages).map((s) => ({
+        id: s.id,
+        label: s.name_he,
+        count: s.count,
+        color: s.color,
+      }))}
+      // Employees with no open tasks are left out (Kaufman, 2026-12).
+      employees={people.filter((a) => (taskCounts[a.id] ?? 0) > 0).map((a) => ({
         id: a.id,
         name: formatPersonName(a.first_name, a.last_name) || '—',
         count: taskCounts[a.id] ?? 0,

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { useTranslations } from 'next-intl';
 
-export type StageTile = { id: string; label: string; count: number };
+export type StageTile = { id: string; label: string; count: number; color: string | null };
 export type EmployeeTile = { id: string; name: string; count: number; href: string };
 
 type Props = { stages: ReadonlyArray<StageTile>; employees: ReadonlyArray<EmployeeTile> };
@@ -30,6 +30,7 @@ export function DashboardOverviewTiles({ stages, employees }: Props) {
             href={activeStage === s.id ? '/cases?view=active' : `/cases?view=active&stage=${s.id}`}
             count={s.count}
             label={s.label}
+            color={s.color}
             active={activeStage === s.id}
           />
         ))}
@@ -60,23 +61,38 @@ function TileRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-function Tile({ href, count, label, active = false }: { href: string; count: number; label: string; active?: boolean }) {
+type TileProps = { href: string; count: number; label: string; color?: string | null; active?: boolean };
+
+/**
+ * A stage tile is tinted in its stage's colour, the same recipe as
+ * CaseStatusBadge: faint tint background + a solid edge in the hue, with the
+ * text kept dark neutral (the raw hue as text fails WCAG AA for pale stages).
+ * The selected stage gets a full ring in its colour.
+ */
+function Tile({ href, count, label, color, active = false }: TileProps) {
+  const style = color
+    ? {
+        backgroundColor: `${color}25`,
+        borderColor: color,
+        boxShadow: active ? `0 0 0 2px ${color}` : undefined,
+      }
+    : undefined;
   return (
     <Link
       href={href}
       aria-current={active ? 'true' : undefined}
+      style={style}
       className={[
-        'min-w-[6.5rem] shrink-0 rounded-xl border px-2 py-2 text-center transition',
+        'min-w-[6.5rem] shrink-0 rounded-xl border px-2 py-2 text-center transition hover:brightness-95',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50',
-        active
-          ? 'border-brand-black bg-brand-black'
-          : 'border-neutral-200 bg-white hover:border-brand-gold-dark',
+        color ? 'border-t-4' : 'border-neutral-200 bg-white hover:border-brand-gold-dark',
+        active && !color ? 'border-brand-black ring-2 ring-brand-black' : '',
       ].join(' ')}
     >
-      <span className={`block text-xl font-bold tabular-nums ${active ? 'text-brand-gold' : 'text-neutral-900'}`}>
-        {count}
+      <span className="block text-xl font-bold tabular-nums text-neutral-900">{count}</span>
+      <span className={`block truncate text-xs ${active ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>
+        {label}
       </span>
-      <span className={`block truncate text-xs ${active ? 'text-neutral-300' : 'text-neutral-500'}`}>{label}</span>
     </Link>
   );
 }
