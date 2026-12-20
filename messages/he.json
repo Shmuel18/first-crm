@@ -1313,6 +1313,8 @@
       "leadsEmpty": "אין לידים להצגה"
     },
     "attentionReasons": {
+      "target_this_week": "יעד בשבוע הקרוב",
+      "no_target_date": "אין תאריך יעד",
       "overdue_untouched": "עבר היעד ולא נגעו שבועיים",
       "open_task": "משימה פתוחה"
     },

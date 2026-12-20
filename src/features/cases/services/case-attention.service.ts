@@ -6,6 +6,7 @@ import {
   type AttentionReason,
   type AttentionSignals,
 } from '../domain/case-attention';
+import { isTargetDateExemptStatusKey } from '../domain/case-state';
 import type { CaseWithRelations } from '../types';
 
 type CaseIdRow = { case_id: string | null };
@@ -69,7 +70,8 @@ export async function getAttentionReasons(
   );
   const out: Record<string, AttentionReason[]> = {};
   for (const c of cases) {
-    const reasons = attentionReasonsFor(c, signals, now);
+    const exempt = isTargetDateExemptStatusKey(c.status?.key);
+    const reasons = attentionReasonsFor({ ...c, targetDateExempt: exempt }, signals, now);
     if (reasons.length > 0) out[c.id] = reasons;
   }
   return out;

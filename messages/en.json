@@ -1313,6 +1313,8 @@
       "leadsEmpty": "No leads to show"
     },
     "attentionReasons": {
+      "target_this_week": "Target within a week",
+      "no_target_date": "No target date",
       "overdue_untouched": "Past target, untouched 2 weeks",
       "open_task": "Open task"
     },

@@ -6,6 +6,8 @@ import type { AttentionReason } from '../domain/case-attention';
 
 const TONE: Record<AttentionReason, string> = {
   overdue_untouched: 'bg-red-50 text-red-700 border-red-200',
+  target_this_week: 'bg-amber-50 text-amber-800 border-amber-200',
+  no_target_date: 'bg-amber-50 text-amber-800 border-amber-200',
   open_task: 'bg-neutral-100 text-neutral-700 border-neutral-200',
 };
 
