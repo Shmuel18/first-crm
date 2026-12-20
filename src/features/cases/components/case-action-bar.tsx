@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Calculator, Check, ClipboardList, Folder } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { CaseActionTaskPopover } from '@/features/tasks/components/case-action-task-popover';
 import {
@@ -80,6 +81,7 @@ export async function CaseActionBar({
   canChangeStatus,
 }: ActionBarProps) {
   const t = await getTranslations('case.actionBar');
+  const tl = (k: string): string => t(`labels.${k}`);
   const tc = await getTranslations('common');
   const locale = parseLocale(await getLocale());
   const brandedCaseId = asCaseId(caseId);
@@ -151,22 +153,27 @@ export async function CaseActionBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
-          <ActionIcon icon={Calculator} title={t('actions.calculator')} href={`/cases/${caseId}/simulators/mix`} />
+        {/* Phone: its own full-width row, wrapping into two lines (not a
+            horizontal scroller — that would clip the task popover). */}
+        <div className="flex w-full flex-wrap items-center justify-center gap-0.5 md:w-auto md:shrink-0 md:flex-nowrap">
+          <ActionIcon icon={Calculator} title={t('actions.calculator')} label={tl('calculator')} href={`/cases/${caseId}/simulators/mix`} />
           <ActionIcon
             icon={ClipboardList}
             title={t('actions.history')}
+            label={tl('history')}
             href={`/cases/${caseId}/history`}
           />
           <ActionIcon
             icon={Folder}
             title={t('actions.documents')}
+            label={tl('documents')}
             hasAlert={hasDocumentAlerts}
             href={`/cases/${caseId}/documents`}
           />
           <SendClientMessageButton
             caseId={caseId}
             title={t('actions.sendMessage')}
+            label={tl('sendMessage')}
             borrower={primaryBorrower}
             emailRecipients={emailRecipients}
             templates={templates}
@@ -180,12 +187,14 @@ export async function CaseActionBar({
             caseOption={caseOption}
             locale={locale}
             title={t('actions.assignTask')}
+            label={tl('assignTask')}
           />
           <ScheduleMeetingButton
             title={t('actions.calendar')}
+            label={tl('calendar')}
             clientLabel={borrowerNames || `${t('caseLabel')} ${caseNumber}`}
           />
-          <GenerateBankPdfButton caseId={caseId} title={t('actions.generatePdf')} />
+          <GenerateBankPdfButton caseId={caseId} title={t('actions.generatePdf')} label={tl('generatePdf')} />
           <CaseMoreMenu
             caseId={caseId}
             isArchived={isArchived}
@@ -212,12 +221,15 @@ export async function CaseActionBar({
 function ActionIcon({
   icon: Icon,
   title,
+  label,
   hasAlert,
   href,
   comingSoonLabel,
 }: {
   icon: React.ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>;
   title: string;
+  /** One-word caption shown under the icon. */
+  label: string;
   hasAlert?: boolean;
   href?: string;
   /** When set, renders as a disabled button with a "title · {label}" tooltip
@@ -227,15 +239,16 @@ function ActionIcon({
 }) {
   const isDisabled = !!comingSoonLabel;
   const className = isDisabled
-    ? 'tap-target relative size-8 rounded-md text-neutral-400 opacity-50 cursor-not-allowed flex items-center justify-center'
-    : 'tap-target relative size-8 rounded-md text-neutral-600 hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50 transition flex items-center justify-center';
+    ? `${ACTION_BUTTON_CLASS} cursor-not-allowed text-neutral-400 opacity-50`
+    : ACTION_BUTTON_CLASS;
   const content = (
     <>
-      <Icon className="size-3.5" aria-hidden="true" />
+      <Icon className={ACTION_ICON_CLASS} aria-hidden="true" />
+      <span className={ACTION_LABEL_CLASS}>{label}</span>
       {hasAlert && (
         <span
           aria-hidden="true"
-          className="absolute top-1 start-1 size-1.5 bg-brand-gold-text rounded-full ring-2 ring-brand-gold-soft"
+          className="absolute top-1.5 start-2 size-1.5 bg-brand-gold-text rounded-full ring-2 ring-brand-gold-soft"
         />
       )}
     </>

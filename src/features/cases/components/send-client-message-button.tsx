@@ -25,6 +25,8 @@ type Props = {
   caseId: string;
   /** Tooltip / aria-label for the trigger icon. */
   title: string;
+  /** One-word caption under the icon. */
+  label: string;
   /** Primary borrower contact — drives the WhatsApp channel and its greeting.
    *  Null (no borrower yet) leaves WhatsApp disabled. */
   borrower: {
@@ -56,6 +58,7 @@ type Draft = { subject: string; body: string };
 export function SendClientMessageButton({
   caseId,
   title,
+  label,
   borrower,
   emailRecipients,
   templates,
@@ -172,6 +175,7 @@ export function SendClientMessageButton({
     <>
       <SendClientMessageMenu
         title={title}
+        label={label}
         hasEmail={hasEmail}
         hasPhone={Boolean(waLink)}
         templates={templates}

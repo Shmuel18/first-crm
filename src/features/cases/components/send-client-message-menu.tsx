@@ -11,9 +11,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { RenderedTemplate } from '@/features/templates/types';
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 
 type Props = {
   title: string;
+  label: string;
   /** At least one borrower on the case has an address. */
   hasEmail: boolean;
   /** A phone is on file (the wa.me link could be built). */
@@ -31,6 +33,7 @@ type Props = {
  */
 export function SendClientMessageMenu({
   title,
+  label,
   hasEmail,
   hasPhone,
   templates,
@@ -48,11 +51,12 @@ export function SendClientMessageMenu({
             <button
               type="button"
               aria-label={title}
-              className="tap-target relative flex size-8 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50"
+              className={ACTION_BUTTON_CLASS}
             />
           }
         >
-          <MessageSquare className="size-3.5" aria-hidden="true" />
+          <MessageSquare className={ACTION_ICON_CLASS} aria-hidden="true" />
+          <span className={ACTION_LABEL_CLASS}>{label}</span>
         </DropdownMenuTrigger>
       </Tooltip>
       <DropdownMenuContent align="end" className="w-64">

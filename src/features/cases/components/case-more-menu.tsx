@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
 import { callAction } from '@/lib/actions/call-action';
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 
 import { deleteCaseAction } from '../actions/delete-case';
 import { toggleArchiveAction } from '../actions/toggle-archive';
@@ -101,9 +102,10 @@ export function CaseMoreMenu({
               <button
                 type="button"
                 aria-label={t('actions.more')}
-                className="tap-target relative flex size-8 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50"
+                className={ACTION_BUTTON_CLASS}
               >
-                <MoreVertical className="size-3.5" aria-hidden="true" />
+                <MoreVertical className={ACTION_ICON_CLASS} aria-hidden="true" />
+                <span className={ACTION_LABEL_CLASS}>{t('labels.more')}</span>
               </button>
             }
           />

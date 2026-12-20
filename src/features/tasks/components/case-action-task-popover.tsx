@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 
 import { Tooltip } from '@/components/ui/tooltip';
 import type { Locale } from '@/lib/i18n/direction';
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 
 import { TaskFormDialog } from './task-form-dialog';
 import { TasksList } from './tasks-list';
@@ -27,6 +28,8 @@ type Props = {
   locale: Locale;
   /** Tooltip / aria-label for the trigger button. */
   title: string;
+  /** One-word caption under the icon. */
+  label: string;
 };
 
 /**
@@ -49,6 +52,7 @@ export function CaseActionTaskPopover({
   caseOption,
   locale,
   title,
+  label,
 }: Props) {
   const t = useTranslations('tasks');
   const [open, setOpen] = useState(false);
@@ -108,14 +112,15 @@ export function CaseActionTaskPopover({
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="relative size-8 rounded-md text-neutral-600 hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50 transition flex items-center justify-center"
+          className={ACTION_BUTTON_CLASS}
         >
-          <UserPlus className="size-3.5" aria-hidden="true" />
+          <UserPlus className={ACTION_ICON_CLASS} aria-hidden="true" />
+          <span className={ACTION_LABEL_CLASS}>{label}</span>
           {tasks.length > 0 && (
             <span
               aria-hidden="true"
               className={[
-                'absolute -top-0.5 -end-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold inline-flex items-center justify-center',
+                'absolute top-0.5 end-1 min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold inline-flex items-center justify-center',
                 immediateCount > 0
                   ? 'task-critical-dot bg-red-600 text-white'
                   : 'bg-brand-gold-text text-white',

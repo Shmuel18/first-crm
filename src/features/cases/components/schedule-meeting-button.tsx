@@ -16,6 +16,7 @@ import {
 import { DateInputWithPicker } from '@/components/ui/date-input-with-picker';
 import { Input } from '@/components/ui/input';
 import { Tooltip } from '@/components/ui/tooltip';
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 
 import { buildGoogleCalendarEventUrl } from '../domain/google-calendar-link';
 
@@ -24,11 +25,13 @@ const DURATIONS = [30, 60, 90, 120] as const;
 type Props = {
   /** Tooltip for the action-bar button. */
   title: string;
+  /** One-word caption under the icon. */
+  label: string;
   /** Used to pre-fill the event title (client name or case number). */
   clientLabel: string;
 };
 
-export function ScheduleMeetingButton({ title, clientLabel }: Props) {
+export function ScheduleMeetingButton({ title, label, clientLabel }: Props) {
   const t = useTranslations('case.scheduleMeeting');
   const tc = useTranslations('common');
   const [open, setOpen] = useState(false);
@@ -73,9 +76,10 @@ export function ScheduleMeetingButton({ title, clientLabel }: Props) {
           type="button"
           aria-label={title}
           onClick={openDialog}
-          className="tap-target relative flex size-8 items-center justify-center rounded-md text-neutral-600 transition hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50"
+          className={ACTION_BUTTON_CLASS}
         >
-          <Calendar className="size-3.5" aria-hidden="true" />
+          <Calendar className={ACTION_ICON_CLASS} aria-hidden="true" />
+          <span className={ACTION_LABEL_CLASS}>{label}</span>
         </button>
       </Tooltip>
 

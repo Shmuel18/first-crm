@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { Tooltip } from '@/components/ui/tooltip';
 import { callAction } from '@/lib/actions/call-action';
+import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 
 import { generateBankPdfAction } from '../actions/generate-bank-pdf';
 
@@ -15,6 +16,8 @@ type Props = {
   caseId: string;
   /** Tooltip text — usually "הפק PDF לבנק". */
   title: string;
+  /** One-word caption under the icon. */
+  label: string;
 };
 
 /**
@@ -22,7 +25,7 @@ type Props = {
  * triggers a browser download. base64 → Blob → object URL → anchor click →
  * URL.revokeObjectURL to avoid leaking the blob.
  */
-export function GenerateBankPdfButton({ caseId, title }: Props) {
+export function GenerateBankPdfButton({ caseId, title, label }: Props) {
   const tc = useTranslations('common');
   const [isPending, startTransition] = useTransition();
 
@@ -59,13 +62,14 @@ export function GenerateBankPdfButton({ caseId, title }: Props) {
         onClick={handleClick}
         disabled={isPending}
         aria-label={title}
-        className="tap-target relative size-8 rounded-md text-neutral-700 hover:bg-white hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/50 transition flex items-center justify-center disabled:opacity-50"
+        className={ACTION_BUTTON_CLASS}
       >
         {isPending ? (
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+          <Loader2 className={`${ACTION_ICON_CLASS} animate-spin`} aria-hidden="true" />
         ) : (
-          <FileText className="size-3.5" aria-hidden="true" />
+          <FileText className={ACTION_ICON_CLASS} aria-hidden="true" />
         )}
+        <span className={ACTION_LABEL_CLASS}>{label}</span>
       </button>
     </Tooltip>
   );
