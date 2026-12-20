@@ -2,14 +2,16 @@
 
 import { useState } from 'react';
 
-import { FileText, FileType2, Image as ImageIcon, Pencil } from 'lucide-react';
+import { Download, FileText, FileType2, Image as ImageIcon, Loader2, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { documentDisplayName } from '../domain/document-name';
+import { isDocumentDownloadable } from '../domain/google-native-download';
 import { MAX_THUMBNAIL_BYTES, isInlineRenderable } from '../domain/inline-renderable';
 import { DocumentImageThumb } from './document-image-thumb';
 import { PdfPageCanvas } from './pdf-page-canvas';
 import { RenameDocumentDialog } from './rename-document-dialog';
+import { useDocumentDownload } from '../hooks/use-document-download';
 import type { DocumentWithRelations } from '../types';
 
 type Props = {
@@ -41,6 +43,9 @@ function FileTypeIcon({ mime, className }: { mime: string | null; className?: st
  */
 export function DocumentCard({ doc, caseId, canRename, onClick }: Props) {
   const t = useTranslations('documents.rename');
+  const td = useTranslations('documents.card');
+  const { downloading, failed, download } = useDocumentDownload();
+  const canDownload = isDocumentDownloadable(doc);
   const [renameOpen, setRenameOpen] = useState(false);
   // The file's own name, not its category: the office names each file
   // deliberately ("חוזה רכישה"), and a whole folder of cards reading the same
@@ -112,6 +117,25 @@ export function DocumentCard({ doc, caseId, canRename, onClick }: Props) {
           className="absolute bottom-1.5 end-1.5 z-30 rounded-md bg-white/90 p-1 text-neutral-500 opacity-0 shadow-sm transition hover:text-brand-gold-text focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/40 group-hover:opacity-100"
         >
           <Pencil className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
+      {/* Download straight from the list (Kaufman, 2026-12) — no need to open
+          each file. Always visible: phones have no hover. Above the tile-wide
+          click target so it doesn't open the preview. */}
+      {canDownload && (
+        <button
+          type="button"
+          onClick={() => void download(doc, doc.file_name)}
+          disabled={downloading}
+          aria-label={failed ? td('downloadFailed') : td('download')}
+          title={failed ? td('downloadFailed') : td('download')}
+          className={`absolute top-1.5 end-1.5 z-30 rounded-md bg-white/90 p-1.5 shadow-sm transition hover:text-brand-gold-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-text/40 disabled:opacity-60 ${failed ? 'text-red-600' : 'text-neutral-600'}`}
+        >
+          {downloading ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="size-4" aria-hidden="true" />
+          )}
         </button>
       )}
       {renameOpen && (

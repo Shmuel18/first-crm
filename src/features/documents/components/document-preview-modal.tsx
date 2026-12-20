@@ -14,16 +14,16 @@ import {
 } from '@/components/ui/dialog';
 import { callAction } from '@/lib/actions/call-action';
 import { parseLocale } from '@/lib/i18n/direction';
-import { retryViaJsonTransport, saveBlob } from '@/lib/utils/file-download';
 import { formatDateShort } from '@/lib/utils/format-date';
 
 import { deleteDocumentAction } from '../actions/delete-document';
 import { getDocumentPreviewUrlAction } from '../actions/get-document-preview-url';
 import { isAttachable } from '../domain/attachable';
 import { markDriveOpened } from '../domain/drive-open-signal';
-import { documentDownloadName, isDocumentDownloadable } from '../domain/google-native-download';
+import { isDocumentDownloadable } from '../domain/google-native-download';
 import { isInlineRenderable } from '../domain/inline-renderable';
 import type { SiblingNav } from '../domain/sibling-nav';
+import { useDocumentDownload } from '../hooks/use-document-download';
 import { useDocumentNavKeys } from '../hooks/use-document-nav-keys';
 import { usePrintDocument } from '../hooks/use-print-document';
 import type { DocumentWithRelations } from '../types';
@@ -77,8 +77,7 @@ export function DocumentPreviewModal({
   // Local so a rename shows immediately; the action revalidates the case page
   // behind it. Seeded per mount (the parent keys this modal by document id).
   const [fileName, setFileName] = useState(doc?.file_name ?? '');
-  const [downloading, setDownloading] = useState(false);
-  const [downloadFailed, setDownloadFailed] = useState(false);
+  const { downloading, failed: downloadFailed, download } = useDocumentDownload();
   const { printing, failed: printFailed, printBlob, printBytes, markFailed } = usePrintDocument();
   const swipe = useDocumentNavKeys(
     locale === 'he',
@@ -199,30 +198,7 @@ export function DocumentPreviewModal({
     });
   };
 
-  const handleDownload = async () => {
-    if (downloading) return;
-    setDownloading(true);
-    setDownloadFailed(false);
-    const endpoint = `/api/documents/${encodeURIComponent(doc.id)}/download`;
-    try {
-      const response = await fetch(endpoint, { cache: 'no-store' });
-      if (response.ok) {
-        saveBlob(await response.blob(), documentDownloadName(fileName, doc.mime_type));
-        return;
-      }
-      // Our handler answers errors as JSON; anything else is the office content
-      // filter's block page, which the base64 envelope gets past.
-      const fromUs = response.headers.get('Content-Type')?.includes('application/json') === true;
-      if (!fromUs && (await retryViaJsonTransport(endpoint))) return;
-      throw new Error(`download ${response.status}`);
-    } catch (err) {
-      console.error('[documentDownload] failed', err);
-      if (await retryViaJsonTransport(endpoint)) return;
-      setDownloadFailed(true);
-    } finally {
-      setDownloading(false);
-    }
-  };
+  const handleDownload = (): Promise<void> => download(doc, fileName);
 
   const canEmailThisDoc = canSendEmail && isAttachable(doc);
   const canDownloadThisDoc = isDocumentDownloadable(doc);
