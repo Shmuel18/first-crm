@@ -9,8 +9,6 @@ import { CASE_VIEWS, type CaseView } from '../domain/case-filters';
 type Props = {
   /** Tab shown when the URL has no `view` (must match the server's default). */
   defaultView: CaseView;
-  /** Manager-only "needs attention" tab. */
-  showAttention: boolean;
   /** Listed cases; only known while that tab is open (0 hides the badge). */
   attentionCount: number;
   activeCount: number;
@@ -20,7 +18,6 @@ type Props = {
 
 export function DashboardViewSelector({
   defaultView,
-  showAttention,
   attentionCount,
   activeCount,
   leadsCount = 0,
@@ -53,14 +50,12 @@ export function DashboardViewSelector({
         aria-label={t('groupLabel')}
         className="inline-flex items-center bg-neutral-100 rounded-lg p-0.5"
       >
-        {showAttention && (
-          <ViewTab
-            label={t('attention')}
-            count={attentionCount}
-            active={view === 'attention'}
-            onClick={() => setView('attention')}
-          />
-        )}
+        <ViewTab
+          label={t('attention')}
+          count={attentionCount}
+          active={view === 'attention'}
+          onClick={() => setView('attention')}
+        />
         <ViewTab
           label={t('active')}
           count={activeCount}

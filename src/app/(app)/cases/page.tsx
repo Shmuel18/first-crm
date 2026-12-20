@@ -11,7 +11,7 @@ import { DashboardUrlMemory } from '@/features/cases/components/dashboard-url-me
 import { DashboardViewSelector } from '@/features/cases/components/dashboard-view-selector';
 import { DashboardWelcomeBanner } from '@/features/cases/components/dashboard-welcome-banner';
 import {
-  defaultCaseView,
+  DEFAULT_CASE_VIEW,
   distinctCaseValues,
   filterCases,
   parseCaseView,
@@ -45,8 +45,7 @@ function EmptyMessage({ text }: { text: string }) {
 export default async function CasesListPage({ searchParams }: Props) {
   const sp = await searchParams;
   // Which rows to FETCH only depends on an explicit leads/archive param; the
-  // default tab (attention for managers, active otherwise) is resolved below
-  // once the role is known — both default tabs read the same active set.
+  // default tab ("needs attention") reads the same active set as "active".
   const fetchView = parseCaseView(sp);
   const filters = parseDashboardFilters(sp);
 
@@ -92,8 +91,7 @@ export default async function CasesListPage({ searchParams }: Props) {
     ]);
   // "Ask the system" (ai-v2-spec.md §5) — flag+permission gated; off means
   // the dashboard renders pixel-identical to today (§0.1).
-  const defaultView = defaultCaseView(isManager);
-  const view = parseCaseView(sp, defaultView);
+  const view = parseCaseView(sp, DEFAULT_CASE_VIEW);
   const showNlQuery = canUseNlQueries && isAiFeatureActive(aiSettings, 'nl_queries');
 
   const {
@@ -246,8 +244,7 @@ export default async function CasesListPage({ searchParams }: Props) {
       <DashboardUrlMemory />
       <DashboardWelcomeBanner firstName={profile?.first_name ?? ''} />
       <DashboardViewSelector
-        defaultView={defaultView}
-        showAttention={isManager}
+        defaultView={DEFAULT_CASE_VIEW}
         attentionCount={attentionCount}
         activeCount={counts.active}
         archivedCount={counts.archived}

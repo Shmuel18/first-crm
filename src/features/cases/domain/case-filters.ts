@@ -46,10 +46,9 @@ export type CaseView = 'attention' | 'active' | 'archive' | 'leads';
 
 export const CASE_VIEWS: readonly CaseView[] = ['attention', 'active', 'archive', 'leads'];
 
-/** Managers land on "needs attention"; everyone else on the full active list. */
-export function defaultCaseView(isManager: boolean): CaseView {
-  return isManager ? 'attention' : 'active';
-}
+/** Everyone lands on "needs attention" (Kaufman, 2026-12); each user sees it
+ *  over the cases they may view, so an advisor gets only their own. */
+export const DEFAULT_CASE_VIEW: CaseView = 'attention';
 
 export function parseCaseView(
   sp: Record<string, string | string[] | undefined>,
