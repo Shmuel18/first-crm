@@ -58,6 +58,11 @@ export const env = createEnv({
     // the endpoint reachable with a trivially-brute-forceable token. Generate
     // with `openssl rand -base64 48`.
     CRON_SECRET: z.string().min(32).optional(),
+    // Shared secret the office PBX (ClickCall) sends with each webhook to
+    // /api/webhooks/pbx. OPTIONAL: unset → the route refuses every call. URL-
+    // safe (the PBX puts it in the query string); generate with
+    // `openssl rand -hex 32`.
+    PBX_WEBHOOK_SECRET: z.string().min(32).optional(),
     // Key for encrypting office_integrations OAuth tokens at rest (AES-256-GCM).
     // REQUIRED — without it, refresh tokens would land in Postgres in plaintext
     // and any DB dump / read leaks them. decryptWithKey is backward-compatible
@@ -142,6 +147,7 @@ export const env = createEnv({
     AI_BRIDGE_URL: process.env.AI_BRIDGE_URL,
     AI_BRIDGE_TOKEN: process.env.AI_BRIDGE_TOKEN,
     CRON_SECRET: process.env.CRON_SECRET,
+    PBX_WEBHOOK_SECRET: process.env.PBX_WEBHOOK_SECRET,
     INTEGRATION_ENCRYPTION_KEY: process.env.INTEGRATION_ENCRYPTION_KEY,
     BACKUP_ENCRYPTION_KEY: process.env.BACKUP_ENCRYPTION_KEY,
     BACKUP_ENCRYPTION_STRICT: process.env.BACKUP_ENCRYPTION_STRICT,

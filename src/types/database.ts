@@ -4751,6 +4751,39 @@ export type Database = {
         }
         Relationships: []
       }
+      pbx_webhook_events: {
+        Row: {
+          body_parsed: Json | null
+          body_text: string | null
+          content_type: string | null
+          id: string
+          method: string
+          query: Json
+          received_at: string
+          source_ip: string | null
+        }
+        Insert: {
+          body_parsed?: Json | null
+          body_text?: string | null
+          content_type?: string | null
+          id?: string
+          method: string
+          query?: Json
+          received_at?: string
+          source_ip?: string | null
+        }
+        Update: {
+          body_parsed?: Json | null
+          body_text?: string | null
+          content_type?: string | null
+          id?: string
+          method?: string
+          query?: Json
+          received_at?: string
+          source_ip?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
