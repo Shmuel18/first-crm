@@ -16,6 +16,7 @@ import { CaseBlockPrefsProvider } from '@/features/cases/components/case-block-p
 import { CaseBlockSkeleton } from '@/features/cases/components/case-block-skeleton';
 import { MarkCaseViewed } from '@/features/cases/components/mark-case-viewed';
 import { AddBorrowerButton } from '@/features/borrowers/components/add-borrower-button';
+import { CaseBorrowersSummary } from '@/features/borrowers/components/case-borrowers-summary';
 import { CasePropertyBlock } from '@/features/cases/components/case-property-block';
 import { CaseRequestDetailsBlock } from '@/features/cases/components/case-request-details-block';
 import type { InsuranceStatus } from '@/features/cases/schemas/case.schema';
@@ -193,6 +194,9 @@ export default async function CaseDetailPage({ params }: Props) {
         canReturnToLead={canReturnToLead}
         canChangeStatus={canChangeStatus}
       />
+
+      {/* Name, ID and contact of the two borrowers, before everything else. */}
+      <CaseBorrowersSummary borrowers={borrowers} />
 
       <CaseBlockPrefsProvider prefs={blockPrefs}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
