@@ -1312,6 +1312,10 @@
       "groupLabel": "Cases view",
       "leadsEmpty": "No leads to show"
     },
+    "overview": {
+      "stages": "Cases by stage",
+      "employeeTasks": "Open tasks by employee"
+    },
     "attentionReasons": {
       "target_this_week": "Target within a week",
       "no_target_date": "No target date",

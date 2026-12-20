@@ -7,6 +7,7 @@ import { CasesSortControl } from '@/features/cases/components/cases-sort-control
 import { CasesTable } from '@/features/cases/components/cases-table';
 import { ClearFiltersButton } from '@/features/cases/components/clear-filters-button';
 import { DashboardFiltersBar } from '@/features/cases/components/dashboard-filters-bar';
+import { DashboardOverview } from '@/features/cases/components/dashboard-overview';
 import { DashboardUrlMemory } from '@/features/cases/components/dashboard-url-memory';
 import { DashboardViewSelector } from '@/features/cases/components/dashboard-view-selector';
 import { DashboardWelcomeBanner } from '@/features/cases/components/dashboard-welcome-banner';
@@ -118,6 +119,7 @@ export default async function CasesListPage({ searchParams }: Props) {
   let chrome: React.ReactNode = null;
   let scrollContent: React.ReactNode;
   let attentionCount = 0;
+  let overview: React.ReactNode = null;
   if (view === 'leads') {
     const leadRows = leads ?? [];
     chrome = <LeadsToolbar assignees={advisorOptions} />;
@@ -173,6 +175,16 @@ export default async function CasesListPage({ searchParams }: Props) {
       : statusOptions.filter(
           (s) => !(AUTO_ARCHIVED_STATUS_KEYS as readonly string[]).includes(s.key),
         );
+    if (!isArchive) {
+      overview = (
+        <DashboardOverview
+          stages={stageFilterOptions}
+          advisors={advisorOptions}
+          isManager={isManager}
+          currentUserId={currentUser?.id ?? null}
+        />
+      );
+    }
     chrome = (
       <>
         {showNlQuery && <NlQueryBar />}
@@ -243,6 +255,7 @@ export default async function CasesListPage({ searchParams }: Props) {
           here with the same filters instead of a reset dashboard. */}
       <DashboardUrlMemory />
       <DashboardWelcomeBanner firstName={profile?.first_name ?? ''} />
+      {overview}
       <DashboardViewSelector
         defaultView={DEFAULT_CASE_VIEW}
         attentionCount={attentionCount}
