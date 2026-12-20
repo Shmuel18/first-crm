@@ -219,7 +219,7 @@ export function CasesTable({ cases, statusOptions, bankOptions, advisorOptions, 
             />
             <Th>{t('bank')}</Th>
             {canViewAll && <Th>{t('advisor')}</Th>}
-            <Th>{t('shortNote')}</Th>
+            <Th>{attentionReasons ? t('attentionReason') : t('shortNote')}</Th>
           </tr>
         </thead>
         <tbody className={densityClass}>

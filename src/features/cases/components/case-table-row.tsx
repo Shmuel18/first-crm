@@ -105,11 +105,6 @@ export function CaseTableRow({ row, statusOptions, bankOptions, advisorOptions, 
             )}
           </span>
         </span>
-        {row.attentionReasons.length > 0 && (
-          <span className="mt-1 block">
-            <AttentionReasonChips reasons={row.attentionReasons} />
-          </span>
-        )}
       </td>
 
       <td className="px-4 py-3 text-sm text-neutral-700 tabular-nums">
@@ -167,14 +162,22 @@ export function CaseTableRow({ row, statusOptions, bankOptions, advisorOptions, 
         </td>
       )}
 
-      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-        <EditableTextCell
-          caseId={row.id}
-          field="short_note"
-          initialValue={row.shortNote}
-          canEdit={canEdit}
-        />
-      </td>
+      {/* "Needs attention" tab: the last column says WHY (Kaufman, 2026-12)
+          instead of the short note, which the active tab still shows. */}
+      {row.attentionReasons.length > 0 ? (
+        <td className="px-4 py-3">
+          <AttentionReasonChips reasons={row.attentionReasons} />
+        </td>
+      ) : (
+        <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+          <EditableTextCell
+            caseId={row.id}
+            field="short_note"
+            initialValue={row.shortNote}
+            canEdit={canEdit}
+          />
+        </td>
+      )}
     </tr>
   );
 }

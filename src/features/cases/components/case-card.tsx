@@ -112,12 +112,6 @@ export function CaseCard({ row, statusOptions, advisorOptions, canViewAll, editG
         </span>
       </div>
 
-      {row.attentionReasons.length > 0 && (
-        <div className="mt-1.5">
-          <AttentionReasonChips reasons={row.attentionReasons} />
-        </div>
-      )}
-
       <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
         <Field label={t('columns.nationalId')} value={row.nationalId} />
         <Field label={t('columns.bank')} value={row.primaryBank?.name_he ?? null} />
@@ -154,8 +148,16 @@ export function CaseCard({ row, statusOptions, advisorOptions, canViewAll, editG
         )}
       </div>
 
-      {row.shortNote && (
-        <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-neutral-500">{row.shortNote}</p>
+      {/* Same rule as the table: in the "needs attention" tab the reason
+          takes the short note's place at the bottom of the card. */}
+      {row.attentionReasons.length > 0 ? (
+        <div className="mt-1.5">
+          <AttentionReasonChips reasons={row.attentionReasons} />
+        </div>
+      ) : (
+        row.shortNote && (
+          <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-neutral-500">{row.shortNote}</p>
+        )
       )}
     </div>
   );

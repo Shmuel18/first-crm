@@ -293,6 +293,7 @@
     "finance": "Finances",
     "maaser": "Tithes",
     "timeClock": "Time clock",
+    "sentMessages": "Sent messages",
     "team": "Team",
     "templates": "Templates",
     "auditLog": "Audit Log",
@@ -1404,6 +1405,7 @@
       }
     },
     "columns": {
+      "attentionReason": "Why it needs attention",
       "row": "#",
       "clientName": "Client Name",
       "nationalId": "ID / Passport",
@@ -1902,6 +1904,16 @@
         "restore": "Restore from archive",
         "delete": "Delete case",
         "returnToLead": "Return to leads"
+      },
+      "labels": {
+        "calculator": "Calculate",
+        "history": "History",
+        "documents": "Documents",
+        "sendMessage": "Message",
+        "assignTask": "Task",
+        "calendar": "Meeting",
+        "generatePdf": "Bank PDF",
+        "more": "More"
       },
       "archiveSuccess": "Case moved to archive",
       "restoreSuccess": "Case restored from archive",
@@ -3128,6 +3140,8 @@
       "documentOf": "Document {position} of {total}"
     },
     "card": {
+      "download": "Download",
+      "downloadFailed": "Download failed — try again",
       "documentCount": "{count} documents",
       "missingCount": "{count} missing",
       "addDocument": "Add document",

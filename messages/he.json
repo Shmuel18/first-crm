@@ -293,6 +293,7 @@
     "finance": "כספים",
     "maaser": "מעשרות",
     "timeClock": "שעון נוכחות",
+    "sentMessages": "הודעות יוצאות",
     "team": "צוות",
     "templates": "תבניות",
     "auditLog": "יומן שינויים",
@@ -1404,6 +1405,7 @@
       }
     },
     "columns": {
+      "attentionReason": "סיבה לטיפול",
       "row": "#",
       "clientName": "שם לקוח",
       "nationalId": "ת״ז / דרכון",
@@ -1902,6 +1904,16 @@
         "restore": "שחזר מארכיון",
         "delete": "מחק תיק",
         "returnToLead": "החזר ללידים"
+      },
+      "labels": {
+        "calculator": "חישובים",
+        "history": "היסטוריה",
+        "documents": "מסמכים",
+        "sendMessage": "הודעה",
+        "assignTask": "משימה",
+        "calendar": "פגישה",
+        "generatePdf": "PDF לבנק",
+        "more": "עוד"
       },
       "archiveSuccess": "התיק הועבר לארכיון",
       "restoreSuccess": "התיק שוחזר מהארכיון",
@@ -3128,6 +3140,8 @@
       "documentOf": "מסמך {position} מתוך {total}"
     },
     "card": {
+      "download": "הורדה",
+      "downloadFailed": "ההורדה נכשלה — נסה שוב",
       "documentCount": "{count} מסמכים",
       "missingCount": "{count} חסרים",
       "addDocument": "הוסף מסמך",
