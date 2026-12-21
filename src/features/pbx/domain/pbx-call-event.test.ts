@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+
+import { parsePbxCallEvent, phoneMatchKey } from './pbx-call-event';
+
+// Shapes as ClickCall sent them on prod (numbers replaced).
+const BLANK = {
+  line: '25681681', agent: '', queue: 'Office', callee: '', caller: '', status: '',
+  call_id: 'c1', duration: '', end_time: '', direction: '', extension: '',
+  raw_status: '', start_time: '', recording_url: '',
+};
+
+describe('parsePbxCallEvent', () => {
+  it('ringing: open call, no phone yet', () => {
+    const e = parsePbxCallEvent({ ...BLANK, event: 'ringing', status: 'ringing' });
+    expect(e).toMatchObject({ callId: 'c1', status: 'ringing', ended: false, externalPhone: null });
+  });
+
+  it('noanswer: terminal, incoming caller is the client', () => {
+    const e = parsePbxCallEvent({
+      ...BLANK, event: 'noanswer', status: 'no_answer', direction: 'incoming',
+      caller: '0501234567', callee: '025681681', duration: '5', agent: 'Moshe',
+    });
+    expect(e).toMatchObject({
+      status: 'no_answer', ended: true, direction: 'incoming',
+      externalPhone: '0501234567', durationSec: 5, agent: 'Moshe',
+    });
+  });
+
+  it('end of answered outgoing call: callee is the client, recording kept', () => {
+    const e = parsePbxCallEvent({
+      ...BLANK, event: 'end', status: 'answered', direction: 'outgoing',
+      caller: '025681681', callee: '+972-50-123-4567', duration: '27',
+      recording_url: 'https://pbx.example/rec/play',
+    });
+    expect(e).toMatchObject({
+      ended: true, externalPhone: '0501234567', durationSec: 27,
+      recordingUrl: 'https://pbx.example/rec/play',
+    });
+  });
+
+  it('answer is not terminal', () => {
+    expect(parsePbxCallEvent({ ...BLANK, event: 'answer', status: 'answered' })?.ended).toBe(false);
+  });
+
+  it('ignores bodies without a call id', () => {
+    expect(parsePbxCallEvent({})).toBeNull();
+    expect(parsePbxCallEvent(null)).toBeNull();
+    expect(parsePbxCallEvent('x')).toBeNull();
+    expect(parsePbxCallEvent({ ...BLANK, call_id: '' })).toBeNull();
+  });
+});
+
+describe('phoneMatchKey', () => {
+  it('folds formats to one key', () => {
+    expect(phoneMatchKey('050-123-4567')).toBe('0501234567');
+    expect(phoneMatchKey('+972 50 1234567')).toBe('0501234567');
+    expect(phoneMatchKey('+1 (212) 555-0100')).toBe('12125550100');
+  });
+  it('rejects too-short input', () => {
+    expect(phoneMatchKey('123')).toBeNull();
+    expect(phoneMatchKey('')).toBeNull();
+  });
+});

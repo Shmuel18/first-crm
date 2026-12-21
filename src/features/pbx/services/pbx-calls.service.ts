@@ -1,0 +1,101 @@
+import { createAdminClient } from '@/lib/supabase/admin';
+
+import type { PbxCallEvent } from '../domain/pbx-call-event';
+import type { PbxCall } from '../domain/missed-calls';
+
+// pbx_calls (migration 263) is service-role only (RLS on, no policies). Every
+// reader below is called AFTER the caller checked the user's permission.
+const PBX_CALL_COLUMNS =
+  'call_id, direction, status, ended, external_phone, agent, duration_sec, recording_url, started_at' as const;
+
+const MISSED_WINDOW_DAYS = 30;
+const CASE_CALLS_LIMIT = 100;
+
+/** Merge one webhook into its call row (atomic, in SQL). Never throws. */
+export async function applyPbxCallEvent(e: PbxCallEvent, at: Date): Promise<void> {
+  const admin = createAdminClient();
+  const { error } = await admin.rpc('pbx_apply_call_event', {
+    p_call_id: e.callId,
+    p_status: e.status,
+    p_ended: e.ended,
+    p_direction: e.direction,
+    p_external_phone: e.externalPhone,
+    p_line: e.line,
+    p_queue: e.queue,
+    p_agent: e.agent,
+    p_duration_sec: e.durationSec,
+    p_recording_url: e.recordingUrl,
+    p_at: at.toISOString(),
+  });
+  if (error) console.error('[applyPbxCallEvent] merge failed', { code: error.code });
+}
+
+/**
+ * Inputs for the missed-calls panel: unhandled missed incoming calls of the
+ * last 30 days, plus answered calls in the same window (a call-back clears a
+ * number — see groupMissedCalls).
+ */
+export async function listRecentCallsForMissedPanel(): Promise<{
+  missed: PbxCall[];
+  answered: PbxCall[];
+}> {
+  const admin = createAdminClient();
+  const since = new Date(Date.now() - MISSED_WINDOW_DAYS * 86_400_000).toISOString();
+  const [missed, answered] = await Promise.all([
+    admin
+      .from('pbx_calls')
+      .select(PBX_CALL_COLUMNS)
+      .eq('ended', true)
+      .neq('status', 'answered')
+      .is('handled_at', null)
+      .not('external_phone', 'is', null)
+      .gte('started_at', since),
+    admin
+      .from('pbx_calls')
+      .select(PBX_CALL_COLUMNS)
+      .eq('status', 'answered')
+      .not('external_phone', 'is', null)
+      .gte('started_at', since),
+  ]);
+  if (missed.error || answered.error) {
+    console.error('[listRecentCallsForMissedPanel] query failed', {
+      code: missed.error?.code ?? answered.error?.code,
+    });
+    return { missed: [], answered: [] };
+  }
+  return { missed: missed.data ?? [], answered: answered.data ?? [] };
+}
+
+/** Calls with any of these numbers (match keys), newest first. */
+export async function listCallsForPhones(phones: ReadonlyArray<string>): Promise<PbxCall[]> {
+  if (phones.length === 0) return [];
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('pbx_calls')
+    .select(PBX_CALL_COLUMNS)
+    .in('external_phone', [...phones])
+    .order('started_at', { ascending: false })
+    .limit(CASE_CALLS_LIMIT);
+  if (error) {
+    console.error('[listCallsForPhones] query failed', { code: error.code });
+    return [];
+  }
+  return data ?? [];
+}
+
+/** Mark every open missed call from this number handled. */
+export async function markMissedCallsHandled(phone: string, userId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('pbx_calls')
+    .update({ handled_at: new Date().toISOString(), handled_by: userId })
+    .eq('external_phone', phone)
+    .eq('ended', true)
+    .neq('status', 'answered')
+    .is('handled_at', null);
+  if (error) {
+    console.error('[markMissedCallsHandled] update failed', { code: error.code });
+    return false;
+  }
+  return true;
+}

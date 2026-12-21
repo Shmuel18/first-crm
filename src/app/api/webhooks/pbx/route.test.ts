@@ -5,7 +5,9 @@ const envMock = vi.hoisted(() => ({ PBX_WEBHOOK_SECRET: undefined as string | un
 
 vi.mock('@/lib/env', () => ({ env: envMock }));
 vi.mock('@/features/pbx/services/pbx-events.service', () => ({ recordPbxEvent: vi.fn() }));
+vi.mock('@/features/pbx/services/pbx-calls.service', () => ({ applyPbxCallEvent: vi.fn() }));
 
+import { applyPbxCallEvent } from '@/features/pbx/services/pbx-calls.service';
 import { recordPbxEvent } from '@/features/pbx/services/pbx-events.service';
 
 import { GET, POST } from './route';
@@ -53,6 +55,25 @@ describe('/api/webhooks/pbx', () => {
     expect(recordPbxEvent).toHaveBeenCalledWith(
       expect.objectContaining({ bodyText: body, bodyParsed: { caller: '0501234567', status: 'answered' } }),
     );
+  });
+
+  it('merges a call event into its call row, and skips non-call bodies', async () => {
+    const post = (body: unknown) =>
+      POST(
+        new Request(`${BASE}?token=${SECRET}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      );
+    await post({ call_id: 'c9', event: 'noanswer', status: 'no_answer', caller: '0501234567' });
+    expect(applyPbxCallEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ callId: 'c9', ended: true, externalPhone: '0501234567' }),
+      expect.any(Date),
+    );
+    vi.mocked(applyPbxCallEvent).mockClear();
+    await post({ hello: 'world' });
+    expect(applyPbxCallEvent).not.toHaveBeenCalled();
   });
 
   it('parses a form-encoded body', async () => {

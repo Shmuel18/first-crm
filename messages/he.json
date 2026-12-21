@@ -3875,5 +3875,27 @@
     "sentBy": "נשלח ע\"י {name}",
     "unknownSender": "משתמש לא ידוע",
     "unknownClient": "תיק"
+  },
+  "pbx": {
+    "missedTitle": "שיחות שלא נענו",
+    "missedHint": "מהמרכזייה, 30 יום אחרונים. שיחה חוזרת שנענתה מורידה את המספר מהרשימה.",
+    "times": "{count} שיחות",
+    "client": "לקוח: {name}",
+    "lead": "ליד: {name}",
+    "unknown": "מספר לא מוכר",
+    "createLead": "צור ליד",
+    "handled": "טופל",
+    "handledFailed": "לא הצלחנו לסמן. נסו שוב.",
+    "callsTitle": "שיחות",
+    "callsCount": "{count} שיחות",
+    "agent": "נציג: {name}",
+    "kind": {
+      "incoming": "שיחה נכנסת",
+      "outgoing": "שיחה יוצאת",
+      "missed": "לא נענתה",
+      "unanswered_out": "יוצאת, לא נענתה",
+      "ongoing": "בשיחה"
+    },
+    "noRecording": "אין הקלטה"
   }
 }

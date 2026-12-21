@@ -32,6 +32,7 @@ import { listProfessionalContacts } from '@/features/contacts/services/contacts.
 import { listCaseProperties } from '@/features/cases/services/case-properties.service';
 import { getCaseById } from '@/features/cases/services/cases.service';
 import { CaseIncomesBlock } from '@/features/incomes/components/case-incomes-block';
+import { CaseCallsBlock } from '@/features/pbx/components/case-calls-block';
 import { CaseObligationsBlock } from '@/features/obligations/components/case-obligations-block';
 import { isCurrentUserAdmin, userCanEditCase, userHasPermissions } from '@/lib/auth/permissions';
 import { parseLocale } from '@/lib/i18n/direction';
@@ -349,6 +350,14 @@ export default async function CaseDetailPage({ params }: Props) {
             canAssignAdvisor={canAssignAdvisor}
             locale={locale}
           />
+
+          {/* PBX calls with the borrowers' numbers (mig 263); renders nothing
+            when there are none. */}
+          <Suspense fallback={null}>
+            <CaseCallsBlock
+              phones={borrowers.flatMap(({ borrower }) => [borrower.phone, borrower.landline_phone])}
+            />
+          </Suspense>
 
           {/* Documentation (internal team thread) — intentionally last on the
             page: it's a running log, not a data-entry block, so it sits below

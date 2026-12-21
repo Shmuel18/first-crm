@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+
 import { getTranslations } from 'next-intl/server';
 
 import { CasesCardList } from '@/features/cases/components/cases-card-list';
@@ -31,6 +33,7 @@ import { LeadsCardList } from '@/features/leads/components/leads-card-list';
 import { LeadsTable } from '@/features/leads/components/leads-table';
 import { LeadsToolbar } from '@/features/leads/components/leads-toolbar';
 import { listLeads } from '@/features/leads/services/leads.service';
+import { MissedCallsPanel } from '@/features/pbx/components/missed-calls-panel';
 import type { CaseEditGate } from '@/features/cases/domain/case-edit-gate';
 import { getCurrentUser, isCurrentUserAdmin, userHasPermission, userHasPermissions } from '@/lib/auth/permissions';
 import { timeAsync } from '@/lib/perf/timing';
@@ -123,7 +126,7 @@ export default async function CasesListPage({ searchParams }: Props) {
   if (view === 'leads') {
     const leadRows = leads ?? [];
     chrome = <LeadsToolbar assignees={advisorOptions} />;
-    scrollContent =
+    const leadsList =
       leadRows.length === 0 ? (
         <EmptyMessage text={t('viewTabs.leadsEmpty')} />
       ) : (
@@ -138,6 +141,14 @@ export default async function CasesListPage({ searchParams }: Props) {
           </div>
         </>
       );
+    scrollContent = (
+      <>
+        <Suspense fallback={null}>
+          <MissedCallsPanel assignees={advisorOptions} />
+        </Suspense>
+        {leadsList}
+      </>
+    );
   } else {
     if (!casesPromise) throw new Error('cases page data was not requested');
     const cases = await casesPromise;

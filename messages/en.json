@@ -3875,5 +3875,27 @@
     "sentBy": "Sent by {name}",
     "unknownSender": "Unknown user",
     "unknownClient": "Case"
+  },
+  "pbx": {
+    "missedTitle": "Missed calls",
+    "missedHint": "From the phone system, last 30 days. An answered call-back removes the number.",
+    "times": "{count} calls",
+    "client": "Client: {name}",
+    "lead": "Lead: {name}",
+    "unknown": "Unknown number",
+    "createLead": "Create lead",
+    "handled": "Handled",
+    "handledFailed": "Could not mark it. Try again.",
+    "callsTitle": "Calls",
+    "callsCount": "{count} calls",
+    "agent": "Agent: {name}",
+    "kind": {
+      "incoming": "Incoming call",
+      "outgoing": "Outgoing call",
+      "missed": "Missed",
+      "unanswered_out": "Outgoing, unanswered",
+      "ongoing": "In progress"
+    },
+    "noRecording": "No recording"
   }
 }

@@ -7,12 +7,16 @@ import {
   parsePbxBody,
   queryWithoutSecret,
 } from '@/features/pbx/domain/pbx-event';
+import { parsePbxCallEvent } from '@/features/pbx/domain/pbx-call-event';
+import { applyPbxCallEvent } from '@/features/pbx/services/pbx-calls.service';
 import { recordPbxEvent } from '@/features/pbx/services/pbx-events.service';
 import { env } from '@/lib/env';
 
 /**
- * Inbound webhook from the office PBX (ClickCall / Telclick), phase 1:
- * store every request as-is (migration 262), nothing else. No cookie session —
+ * Inbound webhook from the office PBX (ClickCall / Telclick). Every request is
+ * stored as-is (migration 262); a call event is then merged into its
+ * pbx_calls row (migration 263), which feeds the leads screen and the client
+ * page. No cookie session —
  * the PBX proves itself with PBX_WEBHOOK_SECRET, sent as `?token=` (PBX
  * consoles usually only take a URL) or an `x-pbx-token` header. GET and POST
  * are both accepted because PBX webhook settings vary.
@@ -40,14 +44,19 @@ async function handle(request: Request): Promise<Response> {
     return NextResponse.json({ ok: false, error: 'too_large' }, { status: 413 });
   }
   const contentType = request.headers.get('content-type');
+  const bodyParsed = parsePbxBody(contentType, bodyText);
   const saved = await recordPbxEvent({
     method: request.method,
     query: queryWithoutSecret(url.searchParams),
     contentType,
     bodyText: bodyText || null,
-    bodyParsed: parsePbxBody(contentType, bodyText),
+    bodyParsed,
     sourceIp: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
   });
+  // The raw row is the source of truth: a failed merge is logged, not
+  // retried by the PBX — the call can be rebuilt by replaying raw events.
+  const callEvent = saved ? parsePbxCallEvent(bodyParsed) : null;
+  if (callEvent) await applyPbxCallEvent(callEvent, new Date());
   // 500 on a failed write so the PBX (if it retries) sends it again.
   return saved
     ? NextResponse.json({ ok: true })

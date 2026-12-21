@@ -4751,6 +4751,68 @@ export type Database = {
         }
         Relationships: []
       }
+      pbx_calls: {
+        Row: {
+          agent: string | null
+          call_id: string
+          direction: string | null
+          duration_sec: number | null
+          ended: boolean
+          ended_at: string | null
+          external_phone: string | null
+          handled_at: string | null
+          handled_by: string | null
+          line: string | null
+          queue: string | null
+          recording_url: string | null
+          started_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          agent?: string | null
+          call_id: string
+          direction?: string | null
+          duration_sec?: number | null
+          ended?: boolean
+          ended_at?: string | null
+          external_phone?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          line?: string | null
+          queue?: string | null
+          recording_url?: string | null
+          started_at: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          agent?: string | null
+          call_id?: string
+          direction?: string | null
+          duration_sec?: number | null
+          ended?: boolean
+          ended_at?: string | null
+          external_phone?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          line?: string | null
+          queue?: string | null
+          recording_url?: string | null
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pbx_calls_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pbx_webhook_events: {
         Row: {
           body_parsed: Json | null
@@ -5903,6 +5965,22 @@ export type Database = {
       notify_admins_erasure_stale: {
         Args: { p_last_erasure_at?: string }
         Returns: number
+      }
+      pbx_apply_call_event: {
+        Args: {
+          p_agent: string | null
+          p_at: string
+          p_call_id: string
+          p_direction: string | null
+          p_duration_sec: number | null
+          p_ended: boolean
+          p_external_phone: string | null
+          p_line: string | null
+          p_queue: string | null
+          p_recording_url: string | null
+          p_status: string
+        }
+        Returns: undefined
       }
       permanently_delete_case: {
         Args: { p_case_id: string; p_confirm_case_number: string }

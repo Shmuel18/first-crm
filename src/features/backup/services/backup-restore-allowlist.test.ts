@@ -90,6 +90,7 @@ const EXCLUDED_FROM_BACKUP: Record<string, string> = {
   document_drive_tombstones: 'Drive-sync bookkeeping',
   rate_limit_counters: 'ephemeral counters',
   pbx_webhook_events: 'raw PBX webhook capture (mig 262) — ingestion log, not curated data',
+  pbx_calls: 'per-call view of pbx_webhook_events (mig 263) — rebuildable by replay',
   schema_version: 'migration metadata',
   // secrets — must never be written to a backup file
   office_integrations: 'encrypted OAuth tokens',

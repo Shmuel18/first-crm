@@ -45,7 +45,8 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co https://drive.google.com https://docs.google.com",
   // Task voice notes are served from short-lived signed Supabase Storage URLs.
-  "media-src 'self' blob: https://*.supabase.co",
+  // app.telclick.co.il — PBX call recordings played on the client page (mig 263).
+  "media-src 'self' blob: https://*.supabase.co https://app.telclick.co.il",
   "font-src 'self' data:",
   // wss://*.supabase.co — the Realtime WebSocket (instant notification bell).
   // Without it the browser blocks the wss connection under connect-src and the

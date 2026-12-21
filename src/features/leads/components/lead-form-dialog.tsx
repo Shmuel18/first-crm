@@ -32,9 +32,13 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   assignees: ReadonlyArray<Assignee>;
+  /** Prefills the phone field (lead from a missed PBX call). */
+  initialPhone?: string;
+  /** Fires once after a successful create, before the dialog closes. */
+  onCreated?: () => void;
 };
 
-export function LeadFormDialog({ open, onOpenChange, assignees }: Props) {
+export function LeadFormDialog({ open, onOpenChange, assignees, initialPhone, onCreated }: Props) {
   const t = useTranslations('leads.form');
   const tl = useTranslations('leads');
   const tc = useTranslations('common');
@@ -51,10 +55,11 @@ export function LeadFormDialog({ open, onOpenChange, assignees }: Props) {
   useEffect(() => {
     if (state.ok === true) {
       toast.success(createdMsg);
+      onCreated?.();
       onOpenChange(false);
       router.refresh();
     }
-  }, [state, onOpenChange, router, createdMsg]);
+  }, [state, onOpenChange, onCreated, router, createdMsg]);
 
   const fieldErrors =
     state.ok === false && state.error === 'validation' ? state.fieldErrors ?? {} : {};
@@ -84,7 +89,7 @@ export function LeadFormDialog({ open, onOpenChange, assignees }: Props) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label={t('fields.phone')} error={fieldErrors.phone}>
-              <Input name="phone" defaultValue={value('phone')} dir="ltr" maxLength={30} />
+              <Input name="phone" defaultValue={value('phone') || (initialPhone ?? '')} dir="ltr" maxLength={30} />
             </FormField>
             <FormField label={t('fields.email')} error={fieldErrors.email}>
               <Input name="email" type="email" defaultValue={value('email')} dir="ltr" maxLength={160} />
