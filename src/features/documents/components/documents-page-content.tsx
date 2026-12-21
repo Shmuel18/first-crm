@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AlertCircle, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { FORCED_SYNC_RETRY_DELAY_MS } from '@/features/integrations/domain/drive-sync-types';
-import { callAction } from '@/lib/actions/call-action';
 import type { Locale } from '@/lib/i18n/direction';
 
 import { canonicalDriveFolderRoots, documentsInsideDriveFolder } from '../domain/drive-folder-tree';
@@ -21,10 +21,7 @@ import {
 } from '../domain/drive-open-signal';
 import { claimDriveSyncRun, releaseDriveSyncRun } from '../domain/drive-sync-run-lock';
 import { siblingNav } from '../domain/sibling-nav';
-import {
-  autoSyncDriveDocumentsAction,
-  syncDriveDocumentsAction,
-} from '../actions/sync-drive-documents';
+import { requestDriveSync } from '../hooks/request-drive-sync';
 import type { DocumentChecklistItem } from '../services/document-checklist.service';
 import {
   DRIVE_FOLDERS,
@@ -147,7 +144,10 @@ export function DocumentsPageContent({
   const activeCaseIdRef = useRef<string | null>(caseId);
   const forcedRetryTimerRef = useRef<number | null>(null);
   const returnFocusId = useRef<string | null>(null);
-  const [syncPending, startSyncTransition] = useTransition();
+  // Plain state, NOT useTransition: React 19 entangles pending async
+  // transitions, so a navigation started mid-sync would wait for the sync.
+  const [syncPending, setSyncPending] = useState(false);
+  const router = useRouter();
   const [syncStatus, setSyncStatus] = useState('');
   const activePreviewDoc = previewDoc
     ? (documents.find((document) => document.id === previewDoc.id) ?? null)
@@ -160,7 +160,11 @@ export function DocumentsPageContent({
     activeCaseIdRef.current = caseId;
     return () => {
       if (activeCaseIdRef.current === caseId) activeCaseIdRef.current = null;
-      if (syncInFlight.current?.caseId === caseId) syncInFlight.current = null;
+      if (syncInFlight.current?.caseId === caseId) {
+        syncInFlight.current = null;
+        // Same instance re-keyed to another case: don't leave its spinner on.
+        setSyncPending(false);
+      }
       if (forcedRetryTimerRef.current !== null) {
         clearTimeout(forcedRetryTimerRef.current);
         forcedRetryTimerRef.current = null;
@@ -221,12 +225,11 @@ export function DocumentsPageContent({
       syncInFlight.current = run;
       setSyncStatus(tSync('syncing'));
 
-      startSyncTransition(async () => {
+      setSyncPending(true);
+      void (async () => {
         let automaticFollowUp = true;
         try {
-          const result = force
-            ? await callAction(() => syncDriveDocumentsAction(caseId))
-            : await callAction(() => autoSyncDriveDocumentsAction(caseId));
+          const result = await requestDriveSync(caseId, force);
 
           // Success covered the captured visit. Unauthorized/missing cases are
           // terminal for this screen and can be discarded. A disconnected
@@ -248,6 +251,10 @@ export function DocumentsPageContent({
           // A continuation from an unmounted/older case may safely finish on
           // the server, but it must not touch the current UI.
           if (activeCaseIdRef.current !== caseId || syncInFlight.current !== run) return;
+
+          // The route revalidated the documents path; pull the fresh tree in
+          // now — only while the user is still on this screen.
+          if (result.changed) router.refresh();
 
           if (result.ok) {
             const parts: string[] = [];
@@ -303,15 +310,18 @@ export function DocumentsPageContent({
           releaseDriveSyncRun(caseId, claim.token, { followUp });
 
           const ownsCurrentRun = syncInFlight.current === run;
-          if (ownsCurrentRun) syncInFlight.current = null;
+          if (ownsCurrentRun) {
+            syncInFlight.current = null;
+            setSyncPending(false);
+          }
           if (!ownsCurrentRun || activeCaseIdRef.current !== caseId) return;
 
           if (followUp === 'immediate') runDriveSyncRef.current?.('focus');
           else if (followUp === 'after_cooldown') scheduleForcedRetry(caseId);
         }
-      });
+      })();
     },
-    [canSyncDrive, caseId, driveFolderId, scheduleForcedRetry, startSyncTransition, tSync],
+    [canSyncDrive, caseId, driveFolderId, router, scheduleForcedRetry, tSync],
   );
 
   // Follow-up calls cannot close over runDriveSync directly (self-dependency).

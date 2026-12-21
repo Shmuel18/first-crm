@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { refresh, revalidatePath } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 
 import { userCanEditCase, userHasPermissions } from '@/lib/auth/permissions';
 import {
@@ -10,9 +10,9 @@ import {
 import { checkRateLimit } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 
-import { autoSyncDriveDocumentsAction, syncDriveDocumentsAction } from './sync-drive-documents';
+import { runAutoDriveSync, runForcedDriveSync } from './drive-sync-runner';
 
-vi.mock('next/cache', () => ({ refresh: vi.fn(), revalidatePath: vi.fn() }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/features/integrations/services/drive-document-sync', () => ({
   autoSyncIfStale: vi.fn(),
   syncDriveDocumentsForCase: vi.fn(),
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('syncDriveDocumentsAction', () => {
+describe('runForcedDriveSync', () => {
   it('refreshes truthful partial changes when a later manual-sync check fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.mocked(syncDriveDocumentsForCase).mockResolvedValue({
@@ -58,9 +58,9 @@ describe('syncDriveDocumentsAction', () => {
       changed: true,
     });
 
-    const result = await syncDriveDocumentsAction(CASE_ID);
+    const result = await runForcedDriveSync(CASE_ID);
 
-    expect(result).toEqual({ ok: false, error: 'unknown' });
+    expect(result).toEqual({ ok: false, changed: true, error: 'unknown' });
     expect(syncDriveDocumentsForCase).toHaveBeenCalledWith(CASE_ID, {
       deleteVanishedFiles: true,
     });
@@ -68,7 +68,6 @@ describe('syncDriveDocumentsAction', () => {
     // The case page renders nothing document-derived; revalidating it only
     // cost the router its whole prefetch cache on the way back there.
     expect(revalidatePath).not.toHaveBeenCalledWith(`/cases/${CASE_ID}`);
-    expect(refresh).toHaveBeenCalledOnce();
   });
 
   it('does not revalidate when a forced sync finds Drive unchanged', async () => {
@@ -81,13 +80,12 @@ describe('syncDriveDocumentsAction', () => {
       pushed: 0,
     });
 
-    const result = await syncDriveDocumentsAction(CASE_ID);
+    const result = await runForcedDriveSync(CASE_ID);
 
-    expect(result).toMatchObject({ ok: true, imported: 0, deleted: 0 });
+    expect(result).toMatchObject({ ok: true, changed: false, imported: 0, deleted: 0 });
     // Nothing changed, so nothing to re-render. Revalidating anyway evicted
     // the router's prefetch + bfcache and made the next navigation cold.
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
   });
 
   it.each(['imported', 'updated', 'deleted', 'pushed'] as const)(
@@ -103,11 +101,10 @@ describe('syncDriveDocumentsAction', () => {
         [counter]: 1,
       });
 
-      await syncDriveDocumentsAction(CASE_ID);
+      await runForcedDriveSync(CASE_ID);
 
       expect(revalidatePath).toHaveBeenCalledWith(`/cases/${CASE_ID}/documents`);
       expect(revalidatePath).not.toHaveBeenCalledWith(`/cases/${CASE_ID}`);
-      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 
@@ -119,14 +116,13 @@ describe('syncDriveDocumentsAction', () => {
       message: 'Drive listing failed',
     });
 
-    await syncDriveDocumentsAction(CASE_ID);
+    await runForcedDriveSync(CASE_ID);
 
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
   });
 });
 
-describe('autoSyncDriveDocumentsAction', () => {
+describe('runAutoDriveSync', () => {
   it('refreshes the current documents view when Drive removed a file', async () => {
     vi.mocked(autoSyncIfStale).mockResolvedValue({
       ok: true,
@@ -137,7 +133,7 @@ describe('autoSyncDriveDocumentsAction', () => {
       pushed: 0,
     });
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
     expect(result).toEqual({ ok: true, changed: true });
     expect(autoSyncIfStale).toHaveBeenCalledWith(CASE_ID, {
@@ -147,7 +143,6 @@ describe('autoSyncDriveDocumentsAction', () => {
     // The case page renders nothing document-derived; revalidating it only
     // cost the router its whole prefetch cache on the way back there.
     expect(revalidatePath).not.toHaveBeenCalledWith(`/cases/${CASE_ID}`);
-    expect(refresh).toHaveBeenCalledOnce();
   });
 
   it('does not refresh when the recent Drive snapshot is unchanged', async () => {
@@ -160,29 +155,27 @@ describe('autoSyncDriveDocumentsAction', () => {
       pushed: 0,
     });
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
     expect(result).toEqual({ ok: true, changed: false });
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('does not revalidate when the freshness window skips the Drive pass', async () => {
     vi.mocked(autoSyncIfStale).mockResolvedValue(null);
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
     expect(result).toEqual({ ok: true, changed: false });
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('does not start a Drive pass for an unauthorized caller', async () => {
     vi.mocked(userCanEditCase).mockResolvedValue(false);
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
-    expect(result).toEqual({ ok: false, error: 'unauthorized' });
+    expect(result).toEqual({ ok: false, changed: false, error: 'unauthorized' });
     expect(autoSyncIfStale).not.toHaveBeenCalled();
   });
 
@@ -200,7 +193,7 @@ describe('autoSyncDriveDocumentsAction', () => {
       pushed: 0,
     });
 
-    await autoSyncDriveDocumentsAction(CASE_ID);
+    await runAutoDriveSync(CASE_ID);
 
     expect(autoSyncIfStale).toHaveBeenCalledWith(CASE_ID, {
       deleteVanishedFiles: true,
@@ -215,11 +208,10 @@ describe('autoSyncDriveDocumentsAction', () => {
       message: 'Drive listing incomplete',
     });
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
-    expect(result).toEqual({ ok: false, error: 'unknown' });
+    expect(result).toEqual({ ok: false, changed: false, error: 'unknown' });
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('refreshes truthful partial changes when a later safety check fails', async () => {
@@ -231,13 +223,12 @@ describe('autoSyncDriveDocumentsAction', () => {
       changed: true,
     });
 
-    const result = await autoSyncDriveDocumentsAction(CASE_ID);
+    const result = await runAutoDriveSync(CASE_ID);
 
-    expect(result).toEqual({ ok: false, error: 'unknown' });
+    expect(result).toEqual({ ok: false, changed: true, error: 'unknown' });
     expect(revalidatePath).toHaveBeenCalledWith(`/cases/${CASE_ID}/documents`);
     // The case page renders nothing document-derived; revalidating it only
     // cost the router its whole prefetch cache on the way back there.
     expect(revalidatePath).not.toHaveBeenCalledWith(`/cases/${CASE_ID}`);
-    expect(refresh).toHaveBeenCalledOnce();
   });
 });
