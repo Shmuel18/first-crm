@@ -1,11 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
-import { Plus } from 'lucide-react';
+import { ListTodo, Plus } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { UserMenu } from '@/components/layout/user-menu';
+import { TOPBAR_ICON_CLASS } from '@/components/layout/topbar-icon-class';
+import { Tooltip } from '@/components/ui/tooltip';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import { TopbarCallsButton } from '@/features/pbx/components/topbar-calls-button';
 import { BRAND } from '@/lib/brand';
 import { parseLocale } from '@/lib/i18n/direction';
 import { getLayoutBootstrap } from '@/lib/layout/bootstrap';
@@ -67,6 +71,17 @@ export async function Topbar() {
               <span className="hidden md:inline">{t('newCase')}</span>
             </Link>
           )}
+
+          {/* "לטיפול" moved here from the dashboard tabs (Kaufman, 2026-12-21). */}
+          <Tooltip content={t('attention')}>
+            <Link href="/cases?view=attention" aria-label={t('attention')} className={TOPBAR_ICON_CLASS}>
+              <ListTodo className="size-4" aria-hidden="true" />
+            </Link>
+          </Tooltip>
+
+          <Suspense fallback={null}>
+            <TopbarCallsButton />
+          </Suspense>
 
           <NotificationBell
             initialUnread={unreadNotifications}

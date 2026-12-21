@@ -29,6 +29,7 @@ import type {
   NotificationDataAiDigest,
   NotificationDataCalendarReminder,
   NotificationDataExpenseAdded,
+  NotificationDataMissedCall,
   NotificationDataCaseMention,
   NotificationDataCaseStatusOverdue,
   NotificationDataTask,
@@ -219,6 +220,10 @@ export function NotificationBell({ initialUnread, notifications, locale }: Props
       case 'web_lead': {
         const d = n.data as Partial<NotificationDataWebLead>;
         return t('message.web_lead', { name: d.leadName?.trim() || t('aLead') });
+      }
+      case 'missed_call': {
+        const d = n.data as Partial<NotificationDataMissedCall>;
+        return t('message.missed_call', { name: d.clientName?.trim() || d.phone || '' });
       }
       case 'expense_added': {
         const d = n.data as Partial<NotificationDataExpenseAdded>;

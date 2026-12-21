@@ -41,6 +41,7 @@ const TITLES: Record<NotificationType, { he: string; en: string }> = {
   ai_digest: { he: 'הסיכום היומי שלך מוכן', en: 'Your daily digest is ready' },
   calendar_reminder: { he: 'תזכורת מלוח השנה', en: 'Calendar reminder' },
   expense_added: { he: 'נרשמה הוצאה בתיק', en: 'An expense was recorded' },
+  missed_call: { he: 'שיחה שלא נענתה', en: 'Missed call' },
 };
 
 function isAuthorized(request: Request): boolean {

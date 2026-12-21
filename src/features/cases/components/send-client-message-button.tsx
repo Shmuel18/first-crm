@@ -10,6 +10,7 @@ import { buildWhatsAppLink } from '@/features/borrowers/domain/contact-links';
 import type { RenderedTemplate } from '@/features/templates/types';
 import { callAction } from '@/lib/actions/call-action';
 import { logWhatsAppSendAction } from '@/features/case-activity/actions/log-whatsapp-send';
+import { CaseEmailsTrigger } from '@/features/sent-messages/components/case-emails-trigger';
 
 import { sendClientEmailAction } from '../actions/send-client-email';
 import { defaultRecipientIds, selectedRecipients } from '../domain/email-recipients';
@@ -44,6 +45,9 @@ type Props = {
   /** Flag+permission-gated by the server action bar: shows the AI draft strip
    *  inside the compose dialog (ai-v2-spec.md §4.2). */
   aiDraftEnabled?: boolean;
+  /** 'emails' = the dedicated email icon (new email + what was sent in this
+   *  case) instead of the WhatsApp/email/templates menu. */
+  variant?: 'message' | 'emails';
 };
 
 type Draft = { subject: string; body: string };
@@ -63,6 +67,7 @@ export function SendClientMessageButton({
   emailRecipients,
   templates,
   aiDraftEnabled,
+  variant = 'message',
 }: Props) {
   const t = useTranslations('case.actionBar.sendMessageMenu');
   const uiLocale = useLocale();
@@ -173,16 +178,26 @@ export function SendClientMessageButton({
 
   return (
     <>
-      <SendClientMessageMenu
-        title={title}
-        label={label}
-        hasEmail={hasEmail}
-        hasPhone={Boolean(waLink)}
-        templates={templates}
-        onEmail={() => openEmail(t('emailDefaultSubject'))}
-        onWhatsApp={() => openWhatsApp()}
-        onTemplate={openTemplate}
-      />
+      {variant === 'emails' ? (
+        <CaseEmailsTrigger
+          caseId={caseId}
+          title={title}
+          label={label}
+          hasEmail={hasEmail}
+          onNewEmail={() => openEmail(t('emailDefaultSubject'))}
+        />
+      ) : (
+        <SendClientMessageMenu
+          title={title}
+          label={label}
+          hasEmail={hasEmail}
+          hasPhone={Boolean(waLink)}
+          templates={templates}
+          onEmail={() => openEmail(t('emailDefaultSubject'))}
+          onWhatsApp={() => openWhatsApp()}
+          onTemplate={openTemplate}
+        />
+      )}
 
       <ComposeEmailDialog
         open={draft !== null}

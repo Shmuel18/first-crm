@@ -46,9 +46,9 @@ export type CaseView = 'attention' | 'active' | 'archive' | 'leads';
 
 export const CASE_VIEWS: readonly CaseView[] = ['attention', 'active', 'archive', 'leads'];
 
-/** Everyone lands on "needs attention" (Kaufman, 2026-12); each user sees it
- *  over the cases they may view, so an advisor gets only their own. */
-export const DEFAULT_CASE_VIEW: CaseView = 'attention';
+/** Everyone lands on the active cases. "Needs attention" is still a view, but
+ *  opens from the topbar icon instead of a tab (Kaufman, 2026-12-21). */
+export const DEFAULT_CASE_VIEW: CaseView = 'active';
 
 export function parseCaseView(
   sp: Record<string, string | string[] | undefined>,

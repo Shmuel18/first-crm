@@ -361,6 +361,24 @@ export class GoogleDriveClient {
     return { changed: true, previousParents };
   }
 
+  /**
+   * Give one person read access to a file/folder (Google sends its own
+   * "shared with you" email). Used to open a case's ID + collateral folders
+   * to the appraiser the case is sent to. Re-sharing an existing reader is a
+   * no-op on Drive's side.
+   */
+  async shareWithReader(fileId: string, email: string): Promise<void> {
+    const res = await this.authedFetchRetry(
+      `${DRIVE_API}/files/${encodeURIComponent(fileId)}/permissions?sendNotificationEmail=true&supportsAllDrives=true`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'reader', type: 'user', emailAddress: email }),
+      },
+    );
+    if (!res.ok) throw new Error(`Drive share failed: ${res.status}`);
+  }
+
   /** Rename a file/folder in place — same id, same parents, same contents. */
   async renameFile(fileId: string, name: string): Promise<void> {
     const res = await this.authedFetch(

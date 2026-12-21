@@ -283,6 +283,7 @@
     }
   },
   "nav": {
+    "calls": "Calls",
     "dashboard": "Dashboard",
     "cases": "Cases",
     "tasks": "Tasks",
@@ -1237,6 +1238,7 @@
     }
   },
   "topbar": {
+    "attention": "Needs attention",
     "newCase": "New Case",
     "logout": "Log out",
     "userMenu": {
@@ -1896,6 +1898,7 @@
         "history": "History / Audit Log",
         "documents": "Documents",
         "sendMessage": "Send message to client",
+        "emails": "Email the client and see what was sent",
         "assignTask": "Assign task",
         "calendar": "Schedule meeting",
         "generatePdf": "Generate PDF for bank",
@@ -1910,6 +1913,7 @@
         "history": "History",
         "documents": "Documents",
         "sendMessage": "Message",
+        "emails": "Emails",
         "assignTask": "Task",
         "calendar": "Meeting",
         "generatePdf": "Bank PDF",
@@ -3472,6 +3476,7 @@
       "ai_digest": "Your daily digest is ready",
       "unknown": "New notification",
       "calendar_reminder": "Reminder: {title} — {when}",
+      "missed_call": "Missed call from {name}",
       "expense_added": "{actor} recorded an expense of {amount}{description, select, other { — {description}}}"
     }
   },
@@ -3742,6 +3747,10 @@
       "closing": "Many thanks,",
       "viaEmail": "Send by email",
       "viaWhatsapp": "Send on WhatsApp",
+      "shareFolders": "Give the appraiser access to the ID and collateral Drive folders",
+      "foldersIntro": "Document folders (ID and collateral):",
+      "noFolders": "The case has no Drive folders yet — the email goes without access",
+      "shareFailed": "Could not share the folders — the email goes without access",
       "emailSubject": "Case details — {client}"
     }
   },
@@ -3856,6 +3865,11 @@
     }
   },
   "sentMessages": {
+    "caseNewEmail": "New email to the client",
+    "caseNoEmail": "No email address on the case",
+    "caseSentTitle": "Sent in this case",
+    "caseNoneSent": "Nothing sent in this case yet",
+    "caseLoadFailed": "Could not load. Try again.",
     "title": "Sent messages",
     "subtitle": "Every email and WhatsApp message sent to clients from the system",
     "scopeAll": "Showing the whole office's messages.",
@@ -3879,6 +3893,21 @@
     "unknownClient": "Case"
   },
   "pbx": {
+    "callsLabel": "Calls",
+    "noCalls": "No calls with this client",
+    "loadFailed": "Could not load. Try again.",
+    "pageTitle": "Calls",
+    "pageSubtitle": "Every phone-system call, with recordings",
+    "filterAll": "All",
+    "filterMissed": "Missed",
+    "filterIncoming": "Incoming",
+    "filterOutgoing": "Outgoing",
+    "assigneeLabel": "A missed call opens a task for:",
+    "assigneeNone": "Do not open tasks",
+    "assigneeSaved": "Saved",
+    "assigneeFailed": "Saving failed",
+    "topbarCalls": "Missed calls",
+    "topbarAttention": "Needs attention",
     "missedTitle": "Missed calls",
     "missedHint": "From the phone system, last 30 days. An answered call-back removes the number.",
     "times": "{count} calls",

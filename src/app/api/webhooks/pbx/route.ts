@@ -9,6 +9,7 @@ import {
 } from '@/features/pbx/domain/pbx-event';
 import { parsePbxCallEvent } from '@/features/pbx/domain/pbx-call-event';
 import { applyPbxCallEvent } from '@/features/pbx/services/pbx-calls.service';
+import { followUpEndedCall } from '@/features/pbx/services/pbx-followup.service';
 import { recordPbxEvent } from '@/features/pbx/services/pbx-events.service';
 import { env } from '@/lib/env';
 
@@ -56,7 +57,12 @@ async function handle(request: Request): Promise<Response> {
   // The raw row is the source of truth: a failed merge is logged, not
   // retried by the PBX — the call can be rebuilt by replaying raw events.
   const callEvent = saved ? parsePbxCallEvent(bodyParsed) : null;
-  if (callEvent) await applyPbxCallEvent(callEvent, new Date());
+  if (callEvent) {
+    await applyPbxCallEvent(callEvent, new Date());
+    // Bell / call-back task / auto-close (mig 264) — after the merge, which
+    // the missed-call count reads.
+    await followUpEndedCall(callEvent);
+  }
   // 500 on a failed write so the PBX (if it retries) sends it again.
   return saved
     ? NextResponse.json({ ok: true })

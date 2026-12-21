@@ -31,6 +31,7 @@ export function notificationHref(
     case 'case_mention':
     case 'case_status_overdue':
     case 'expense_added':
+    case 'missed_call':
       return ids.caseId ? `/cases/${ids.caseId}` : '/cases';
     case 'task_assigned':
     case 'task_completed':

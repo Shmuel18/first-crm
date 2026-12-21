@@ -191,7 +191,6 @@ export default async function CasesListPage({ searchParams }: Props) {
         <DashboardOverview
           stages={stageFilterOptions}
           advisors={advisorOptions}
-          isManager={isManager}
           currentUserId={currentUser?.id ?? null}
         />
       );

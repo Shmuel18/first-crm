@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { ACTION_BUTTON_CLASS, ACTION_ICON_CLASS, ACTION_LABEL_CLASS } from '@/components/shared/action-bar-button';
 import { Tooltip } from '@/components/ui/tooltip';
+import { CaseCallsButton } from '@/features/pbx/components/case-calls-button';
 import { CaseActionTaskPopover } from '@/features/tasks/components/case-action-task-popover';
 import {
   getCaseOption,
@@ -179,6 +180,17 @@ export async function CaseActionBar({
             templates={templates}
             aiDraftEnabled={showAiDraft}
           />
+          <SendClientMessageButton
+            variant="emails"
+            caseId={caseId}
+            title={t('actions.emails')}
+            label={tl('emails')}
+            borrower={primaryBorrower}
+            emailRecipients={emailRecipients}
+            templates={templates}
+            aiDraftEnabled={showAiDraft}
+          />
+          <CaseCallsButton caseId={caseId} />
           <CaseActionTaskPopover
             caseId={caseId}
             caseNumber={caseNumber}

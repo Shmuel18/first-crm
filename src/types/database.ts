@@ -4587,6 +4587,7 @@ export type Database = {
           last_backup_at: string | null
           last_erasure_at: string | null
           metadata: Json
+          missed_call_assignee_id: string | null
           office_logo_url: string | null
           office_name: string
           office_tagline: string | null
@@ -4636,6 +4637,7 @@ export type Database = {
           last_backup_at?: string | null
           last_erasure_at?: string | null
           metadata?: Json
+          missed_call_assignee_id?: string | null
           office_logo_url?: string | null
           office_name?: string
           office_tagline?: string | null
@@ -4685,6 +4687,7 @@ export type Database = {
           last_backup_at?: string | null
           last_erasure_at?: string | null
           metadata?: Json
+          missed_call_assignee_id?: string | null
           office_logo_url?: string | null
           office_name?: string
           office_tagline?: string | null

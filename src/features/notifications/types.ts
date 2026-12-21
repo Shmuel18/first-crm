@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPE_VALUES = [
   'ai_digest',
   'calendar_reminder',
   'expense_added',
+  'missed_call',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPE_VALUES)[number];
 
@@ -139,6 +140,13 @@ export type NotificationDataExpenseAdded = {
   caseLabel: string | null;
 };
 
+/** A known client's call went unanswered (PBX, mig 264). */
+export type NotificationDataMissedCall = {
+  phone: string;
+  clientName: string | null;
+  caseLabel: string | null;
+};
+
 /**
  * Discriminated union over `notification.type`. Index by type to get the
  * exact shape — `NotificationDataByType['case_status_overdue']` is the
@@ -158,6 +166,7 @@ export type NotificationDataByType = {
   ai_digest: NotificationDataAiDigest;
   calendar_reminder: NotificationDataCalendarReminder;
   expense_added: NotificationDataExpenseAdded;
+  missed_call: NotificationDataMissedCall;
 };
 
 /**

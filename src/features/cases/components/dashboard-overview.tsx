@@ -2,6 +2,7 @@ import { countCasesByStage } from '@/features/cases/domain/stage-counts';
 import type { AdvisorOption, StatusOption } from '@/features/cases/services/case-lookups.service';
 import { listActiveCaseStatusIds } from '@/features/cases/services/stage-counts.service';
 import { getOpenTaskCounts } from '@/features/tasks/services/open-task-counts.service';
+import { isCurrentUserOwner } from '@/lib/auth/permissions';
 import { formatPersonName } from '@/lib/utils/person-name';
 
 import { DashboardOverviewTiles } from './dashboard-overview-tiles';
@@ -9,22 +10,22 @@ import { DashboardOverviewTiles } from './dashboard-overview-tiles';
 type Props = {
   stages: ReadonlyArray<StatusOption>;
   advisors: ReadonlyArray<AdvisorOption>;
-  isManager: boolean;
   currentUserId: string | null;
 };
 
 /**
  * Server half of the dashboard overview: fetches the counts through services
- * and hands plain tiles to the client renderer. A manager sees every
- * employee's open-task count; anyone else sees only their own tile. Zero-count employees are
- * omitted.
+ * and hands plain tiles to the client renderer. Stage tiles are for everyone;
+ * the per-employee open-task tiles are the OWNER's only (Kaufman,
+ * 2026-12-21). Zero-count employees are omitted.
  */
-export async function DashboardOverview({ stages, advisors, isManager, currentUserId }: Props) {
+export async function DashboardOverview({ stages, advisors, currentUserId }: Props) {
+  const isOwner = await isCurrentUserOwner();
   const [statusIds, taskCounts] = await Promise.all([
     listActiveCaseStatusIds(),
-    getOpenTaskCounts(isManager ? null : currentUserId),
+    isOwner ? getOpenTaskCounts(null) : Promise.resolve<Record<string, number>>({}),
   ]);
-  const people = isManager ? advisors : advisors.filter((a) => a.id === currentUserId);
+  const people = isOwner ? advisors : [];
   return (
     <DashboardOverviewTiles
       stages={countCasesByStage(statusIds, stages).map((s) => ({

@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import type { PbxCallEvent } from '../domain/pbx-call-event';
+import { closeNumber } from './pbx-followup.service';
 import type { PbxCall } from '../domain/missed-calls';
 
 // pbx_calls (migration 263) is service-role only (RLS on, no policies). Every
@@ -83,19 +84,51 @@ export async function listCallsForPhones(phones: ReadonlyArray<string>): Promise
   return data ?? [];
 }
 
-/** Mark every open missed call from this number handled. */
+/** Mark every open missed call from this number handled (and its task done). */
 export async function markMissedCallsHandled(phone: string, userId: string): Promise<boolean> {
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from('pbx_calls')
-    .update({ handled_at: new Date().toISOString(), handled_by: userId })
-    .eq('external_phone', phone)
-    .eq('ended', true)
-    .neq('status', 'answered')
-    .is('handled_at', null);
-  if (error) {
-    console.error('[markMissedCallsHandled] update failed', { code: error.code });
+  try {
+    await closeNumber(createAdminClient(), phone, userId);
+    return true;
+  } catch (err) {
+    console.error('[markMissedCallsHandled] failed', err instanceof Error ? err.message : 'unknown');
     return false;
   }
-  return true;
+}
+
+const ALL_CALLS_LIMIT = 300;
+
+/** Newest calls office-wide, for the owner's calls screen. */
+export async function listRecentCalls(): Promise<PbxCall[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('pbx_calls')
+    .select(PBX_CALL_COLUMNS)
+    .order('started_at', { ascending: false })
+    .limit(ALL_CALLS_LIMIT);
+  if (error) {
+    console.error('[listRecentCalls] query failed', { code: error.code });
+    return [];
+  }
+  return data ?? [];
+}
+
+/** Who gets the call-back task for a missed number (mig 264); null = nobody. */
+export async function getMissedCallAssignee(): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from('office_settings')
+    .select('missed_call_assignee_id')
+    .limit(1)
+    .maybeSingle();
+  return data?.missed_call_assignee_id ?? null;
+}
+
+export async function setMissedCallAssignee(userId: string | null): Promise<boolean> {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('office_settings')
+    .update({ missed_call_assignee_id: userId })
+    .eq('id', 1);
+  if (error) console.error('[setMissedCallAssignee] update failed', { code: error.code });
+  return !error;
 }

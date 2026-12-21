@@ -6,6 +6,7 @@ const envMock = vi.hoisted(() => ({ PBX_WEBHOOK_SECRET: undefined as string | un
 vi.mock('@/lib/env', () => ({ env: envMock }));
 vi.mock('@/features/pbx/services/pbx-events.service', () => ({ recordPbxEvent: vi.fn() }));
 vi.mock('@/features/pbx/services/pbx-calls.service', () => ({ applyPbxCallEvent: vi.fn() }));
+vi.mock('@/features/pbx/services/pbx-followup.service', () => ({ followUpEndedCall: vi.fn() }));
 
 import { applyPbxCallEvent } from '@/features/pbx/services/pbx-calls.service';
 import { recordPbxEvent } from '@/features/pbx/services/pbx-events.service';

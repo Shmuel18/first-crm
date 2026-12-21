@@ -283,6 +283,7 @@
     }
   },
   "nav": {
+    "calls": "שיחות",
     "dashboard": "דשבורד",
     "cases": "תיקים",
     "tasks": "משימות",
@@ -1237,6 +1238,7 @@
     }
   },
   "topbar": {
+    "attention": "לטיפול",
     "newCase": "פתיחת תיק חדש",
     "logout": "התנתק",
     "userMenu": {
@@ -1896,6 +1898,7 @@
         "history": "היסטוריה / Audit Log",
         "documents": "מסמכים",
         "sendMessage": "שלח הודעה ללקוח",
+        "emails": "שלח מייל ללקוח וראה מה נשלח",
         "assignTask": "הקצה משימה",
         "calendar": "קבע פגישה",
         "generatePdf": "הפק PDF לבנק",
@@ -1910,6 +1913,7 @@
         "history": "היסטוריה",
         "documents": "מסמכים",
         "sendMessage": "הודעה",
+        "emails": "מיילים",
         "assignTask": "משימה",
         "calendar": "פגישה",
         "generatePdf": "PDF לבנק",
@@ -3472,6 +3476,7 @@
       "ai_digest": "הסיכום היומי שלך מוכן",
       "unknown": "התראה חדשה",
       "calendar_reminder": "תזכורת: {title} — {when}",
+      "missed_call": "שיחה שלא נענתה מ-{name}",
       "expense_added": "{actor} רשם/ה הוצאה של {amount}{description, select, other { — {description}}}"
     }
   },
@@ -3742,6 +3747,10 @@
       "closing": "תודה רבה,",
       "viaEmail": "שלח במייל",
       "viaWhatsapp": "שלח בוואטסאפ",
+      "shareFolders": "לתת לשמאי גישה לתיקיות זהות וביטחונות בדרייב",
+      "foldersIntro": "תיקיות המסמכים (זהות וביטחונות):",
+      "noFolders": "לתיק אין עדיין תיקיות בדרייב — המייל יישלח בלי גישה",
+      "shareFailed": "לא הצלחנו לשתף את התיקיות — המייל יישלח בלי גישה",
       "emailSubject": "פרטי תיק — {client}"
     }
   },
@@ -3856,6 +3865,11 @@
     }
   },
   "sentMessages": {
+    "caseNewEmail": "מייל חדש ללקוח",
+    "caseNoEmail": "אין כתובת מייל בתיק",
+    "caseSentTitle": "נשלחו בתיק הזה",
+    "caseNoneSent": "עוד לא נשלחו הודעות בתיק הזה",
+    "caseLoadFailed": "לא הצלחנו לטעון. נסו שוב.",
     "title": "הודעות יוצאות",
     "subtitle": "כל המיילים וההודעות בוואטסאפ שנשלחו ללקוחות מתוך המערכת",
     "scopeAll": "מוצגות ההודעות של כל המשרד.",
@@ -3879,6 +3893,21 @@
     "unknownClient": "תיק"
   },
   "pbx": {
+    "callsLabel": "שיחות",
+    "noCalls": "אין שיחות עם הלקוח הזה",
+    "loadFailed": "לא הצלחנו לטעון. נסו שוב.",
+    "pageTitle": "שיחות",
+    "pageSubtitle": "כל השיחות של המרכזייה, כולל הקלטות",
+    "filterAll": "הכול",
+    "filterMissed": "לא נענו",
+    "filterIncoming": "נכנסות",
+    "filterOutgoing": "יוצאות",
+    "assigneeLabel": "משימה על שיחה שלא נענתה תיפתח ל:",
+    "assigneeNone": "לא לפתוח משימות",
+    "assigneeSaved": "נשמר",
+    "assigneeFailed": "השמירה נכשלה",
+    "topbarCalls": "שיחות שלא נענו",
+    "topbarAttention": "לטיפול",
     "missedTitle": "שיחות שלא נענו",
     "missedHint": "מהמרכזייה, 30 יום אחרונים. שיחה חוזרת שנענתה מורידה את המספר מהרשימה.",
     "times": "{count} שיחות",

@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 
-import { Mail, MessageCircle } from 'lucide-react';
+import { Loader2, Mail, MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 
 import { NativeSelect } from '@/components/shared/form-fields';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import {
   type ContactCaseDetails,
   type ContactMessageField,
 } from '../domain/contact-message';
+import { shareCaseFoldersWithContactAction } from '../actions/share-case-folders-with-contact';
 import type { ContactKind, ProfessionalContact } from '../types';
 
 type Props = {
@@ -58,6 +60,11 @@ export function SendToContactDialog(props: Props) {
   const [fields, setFields] = useState<ContactMessageField[]>(() => defaultFieldsFor(kind));
   const [edited, setEdited] = useState<string | null>(null);
   const [emailOpen, setEmailOpen] = useState(false);
+  // Appraiser only (Spitzer): emailing the case also opens its ID +
+  // collateral Drive folders to them; the links are appended to the email.
+  const [shareFolders, setShareFolders] = useState(kind === 'appraiser');
+  const [sharing, setSharing] = useState(false);
+  const [emailBody, setEmailBody] = useState<string | null>(null);
   const contact = contacts.find((c) => c.id === contactId) ?? null;
 
   const labels = Object.fromEntries(CONTACT_MESSAGE_FIELDS.map((f) => [f, tf(f)])) as Record<
@@ -79,6 +86,18 @@ export function SendToContactDialog(props: Props) {
     setEdited(null);
     setFields((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]));
   };
+  async function openEmail(): Promise<void> {
+    setEmailBody(null);
+    if (kind === 'appraiser' && shareFolders && contact) {
+      setSharing(true);
+      const res = await callAction(() => shareCaseFoldersWithContactAction(caseId, contact.id));
+      setSharing(false);
+      if (res.ok) setEmailBody(`${message}\n\n${t('foldersIntro')}\n${res.links.join('\n')}`);
+      else toast.error(t(res.error === 'no_folders' || res.error === 'no_drive' ? 'noFolders' : 'shareFailed'));
+    }
+    setEmailOpen(true);
+  }
+
   const noteSent = (): void => {
     if (contact && !currentName?.trim()) onPickName(contact.name);
   };
@@ -120,14 +139,24 @@ export function SendToContactDialog(props: Props) {
             rows={9}
             aria-label={t('messageLabel')}
           />
+          {kind === 'appraiser' && (
+            <label className="flex items-center gap-1.5 text-xs text-neutral-700">
+              <input type="checkbox" checked={shareFolders} onChange={(e) => setShareFolders(e.target.checked)} />
+              {t('shareFolders')}
+            </label>
+          )}
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="outline"
-              disabled={!contact?.email}
-              onClick={() => setEmailOpen(true)}
+              disabled={!contact?.email || sharing}
+              onClick={() => void openEmail()}
             >
-              <Mail className="size-4" aria-hidden="true" />
+              {sharing ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Mail className="size-4" aria-hidden="true" />
+              )}
               {t('viaEmail')}
             </Button>
             <Button
@@ -169,7 +198,7 @@ export function SendToContactDialog(props: Props) {
           defaultRecipient={contact.email}
           initialAttachments={[]}
           initialSubject={t('emailSubject', { client: details.clientName ?? '' })}
-          initialBody={message}
+          initialBody={emailBody ?? message}
         />
       )}
     </>

@@ -50,12 +50,11 @@ export function DashboardViewSelector({
         aria-label={t('groupLabel')}
         className="inline-flex items-center bg-neutral-100 rounded-lg p-0.5"
       >
-        <ViewTab
-          label={t('attention')}
-          count={attentionCount}
-          active={view === 'attention'}
-          onClick={() => setView('attention')}
-        />
+        {/* "לטיפול" opens from the topbar icon now; the pill shows only
+            while that list is open, so the user sees where they are. */}
+        {view === 'attention' && (
+          <ViewTab label={t('attention')} count={attentionCount} active onClick={() => setView('attention')} />
+        )}
         <ViewTab
           label={t('active')}
           count={activeCount}

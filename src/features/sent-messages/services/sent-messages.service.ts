@@ -22,7 +22,9 @@ const LOG_COLUMNS =
  * everyone else only what they sent themselves — enforced here on the server
  * (RLS additionally limits rows to cases the viewer can see).
  */
-export async function listSentMessages(): Promise<SentMessagesData> {
+export async function listSentMessages(
+  opts: { caseId?: string } = {},
+): Promise<SentMessagesData> {
   const supabase = await createClient();
   const { data: userRes } = await supabase.auth.getUser();
   const userId = userRes.user?.id;
@@ -37,6 +39,7 @@ export async function listSentMessages(): Promise<SentMessagesData> {
     .order('created_at', { ascending: false })
     .limit(MAX_SENT_MESSAGES + 1);
   if (scope === 'own') query = query.eq('sent_by', userId);
+  if (opts.caseId) query = query.eq('case_id', opts.caseId);
   const { data, error } = await query;
   if (error) {
     console.error('[sent-messages] list failed', { code: error.code });
