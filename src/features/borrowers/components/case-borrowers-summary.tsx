@@ -8,6 +8,7 @@ import { formatPersonName } from '@/lib/utils/person-name';
 import { buildMailLink, buildTelLink, buildWhatsAppLink } from '../domain/contact-links';
 
 import { QuickIconLink } from './borrower-contact-actions';
+import { CopyValueButton } from './copy-value-button';
 
 import type { BorrowerRow, RoleInCase } from '../types';
 
@@ -56,21 +57,27 @@ function SummaryCard({ row }: { row: SummaryBorrower }) {
           label={t('phone')}
           value={borrower.phone}
           actions={
-            waLink && telLink ? (
-              <>
-                <QuickIconLink href={waLink} label={t('whatsapp')} icon={MessageCircle} accent="emerald" external />
-                <QuickIconLink href={telLink} label={t('call')} icon={Phone} accent="neutral" />
-              </>
-            ) : null
+            <>
+              {waLink && telLink && (
+                <>
+                  <QuickIconLink href={waLink} label={t('whatsapp')} icon={MessageCircle} accent="emerald" external />
+                  <QuickIconLink href={telLink} label={t('call')} icon={Phone} accent="neutral" />
+                </>
+              )}
+              {borrower.phone && <CopyValueButton value={borrower.phone} />}
+            </>
           }
         />
         <Row
           label={t('email')}
           value={borrower.email}
           actions={
-            mailLink ? (
-              <QuickIconLink href={mailLink} label={t('sendEmail')} icon={Mail} accent="neutral" />
-            ) : null
+            <>
+              {mailLink && (
+                <QuickIconLink href={mailLink} label={t('sendEmail')} icon={Mail} accent="neutral" />
+              )}
+              {borrower.email && <CopyValueButton value={borrower.email} />}
+            </>
           }
         />
       </dl>
@@ -82,12 +89,14 @@ function Row({ label, value, actions }: { label: string; value: string | null; a
   return (
     <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <dt className="shrink-0 text-xs text-neutral-500 sm:text-sm">{label}</dt>
-      <dd className="flex min-w-0 items-center gap-1">
+      {/* Phones show the whole value (wrapping a long email) with the action
+        icons on their own line; from sm the icons sit beside the value. */}
+      <dd className="flex min-w-0 flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-1">
         {/* LTR run so digits / addresses never bidi-reorder inside RTL. */}
-        <bdi dir="ltr" className="truncate font-semibold text-neutral-900">
+        <bdi dir="ltr" className="max-w-full break-all font-semibold text-neutral-900 sm:truncate sm:break-normal">
           {value || <span className="font-normal text-neutral-400">—</span>}
         </bdi>
-        {value ? actions : null}
+        {value ? <span className="-ms-1.5 flex items-center gap-0.5 sm:ms-0">{actions}</span> : null}
       </dd>
     </div>
   );

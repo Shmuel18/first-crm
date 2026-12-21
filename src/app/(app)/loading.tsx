@@ -10,7 +10,7 @@ export default async function AppLoading() {
       <span role="status" aria-live="polite" className="sr-only">
         {t('loading')}
       </span>
-      <div className="relative -mx-6 -mt-6" aria-hidden>
+      <div className="relative -mx-4 -mt-4 sm:-mx-6 sm:-mt-6" aria-hidden>
         <LoadingLogo />
         <div className="h-16 border-b border-neutral-200 bg-white" />
         <div className="bg-white p-6">

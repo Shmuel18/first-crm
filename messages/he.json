@@ -2150,6 +2150,8 @@
       "whatsapp": "פתח בוואטסאפ",
       "call": "התקשר",
       "sendEmail": "שלח אימייל",
+      "copy": "העתק",
+      "copied": "הועתק",
       "relatedToSellers": "קשור למוכרים",
       "remove": {
         "action": "הסר לווה מהתיק",

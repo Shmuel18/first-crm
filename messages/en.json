@@ -2150,6 +2150,8 @@
       "whatsapp": "Open in WhatsApp",
       "call": "Call",
       "sendEmail": "Send email",
+      "copy": "Copy",
+      "copied": "Copied",
       "relatedToSellers": "Related to sellers",
       "remove": {
         "action": "Remove borrower from case",

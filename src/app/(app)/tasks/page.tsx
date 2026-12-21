@@ -144,7 +144,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           canViewAllTasks={canViewAllTasks}
           counts={{ mine: mineCount, 'assigned-by-me': assignedByMeCount, all: allCount }}
         />
-        <div className="flex items-center gap-2 ms-auto">
+        <div className="flex flex-wrap items-center gap-2 ms-auto">
           {view !== 'mine' && <TasksAssigneeFilter assignees={assignees} />}
           <TaskCreateButton
             assignees={assignees}
