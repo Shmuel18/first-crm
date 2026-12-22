@@ -232,6 +232,20 @@ describe('filterCasesByQuery', () => {
     ],
   });
 
+  it('matches a co-borrower by name (either order) and ID, not only the primary', () => {
+    const couple = makeCase({
+      case_number: 'C-303',
+      case_borrowers: [
+        { is_primary: true, borrower: { first_name: 'Avi', last_name: 'Katz', national_id: '111111118' } },
+        { is_primary: false, borrower: { first_name: 'Rina', last_name: 'Shapira', national_id: '222222226' } },
+      ],
+    });
+    expect(filterCasesByQuery([couple, other], 'rina')).toEqual([couple]);
+    expect(filterCasesByQuery([couple, other], 'Shapira Rina')).toEqual([couple]);
+    expect(filterCasesByQuery([couple, other], 'Rina Shapira')).toEqual([couple]);
+    expect(filterCasesByQuery([couple, other], '222222226')).toEqual([couple]);
+  });
+
   it('keeps the existing text search behavior', () => {
     expect(filterCasesByQuery([caseWithPhone, other], 'Dana')).toEqual([caseWithPhone]);
     expect(filterCasesByQuery([caseWithPhone, other], '123456789')).toEqual([caseWithPhone]);

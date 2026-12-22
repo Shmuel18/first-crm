@@ -6,7 +6,6 @@
 
 import { parseQueryList } from '@/lib/utils/query-list';
 
-import { getCaseClientLabel, getPrimaryBorrowerNationalId } from './case-derivations';
 import {
   matchesTargetDateFilter,
   TARGET_DATE_FILTER_VALUES,
@@ -133,7 +132,8 @@ export function distinctCaseValues(
 /**
  * Free-text search shared by the dashboard search box and the export endpoint
  * (so a filtered export matches the on-screen list exactly). Matches client
- * name, national ID, case number, bank application number, or borrower phone.
+ * name or national ID of ANY borrower, case number, bank application number,
+ * or borrower phone.
  * Empty term → everything. Pure.
  */
 export function filterCasesByQuery(
@@ -145,8 +145,9 @@ export function filterCasesByQuery(
   const phoneTerms = phoneSearchVariants(t);
   return cases.filter((c) => {
     const textMatches = [
-      getCaseClientLabel(c),
-      getPrimaryBorrowerNationalId(c) ?? '',
+      // EVERY borrower on the case, not just the primary (Kaufman, 2026-12-22):
+      // name in both orders + national ID.
+      ...borrowerSearchTexts(c),
       c.case_number ?? '',
       // Bank application number (migration 224): the branch's own reference —
       // often the only searchable handle on foreign-resident cases.
@@ -162,6 +163,16 @@ export function filterCasesByQuery(
         phoneTerms.some((query) => candidate.includes(query)),
       ),
     );
+  });
+}
+
+function borrowerSearchTexts(caseItem: CaseWithRelations): string[] {
+  return (caseItem.case_borrowers ?? []).flatMap((cb) => {
+    const b = cb.borrower;
+    if (!b) return [];
+    const first = b.first_name?.trim() ?? '';
+    const last = b.last_name?.trim() ?? '';
+    return [`${first} ${last}`, `${last} ${first}`, b.national_id ?? ''];
   });
 }
 
