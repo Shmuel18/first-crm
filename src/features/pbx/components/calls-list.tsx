@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing } from 'lucide-react';
+import { Phone, PhoneForwarded, PhoneIncoming, PhoneMissed, PhoneOff, PhoneOutgoing } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { CallKind, CallRowView } from '../domain/format-call';
@@ -11,6 +11,8 @@ const ICON: Record<CallKind, typeof Phone> = {
   missed: PhoneMissed,
   unanswered_out: PhoneMissed,
   ongoing: Phone,
+  internal: PhoneForwarded,
+  internal_missed: PhoneOff,
 };
 
 /** Who the "agent" is depends on the call: who answered, whose phone rang,
@@ -21,6 +23,8 @@ const AGENT_KEY = {
   outgoing: 'agentCalled',
   unanswered_out: 'agentCalled',
   ongoing: 'agent',
+  internal: 'agent',
+  internal_missed: 'agent',
 } as const satisfies Record<CallKind, string>;
 
 type Props = { rows: ReadonlyArray<CallRowView>; showClient?: boolean };
@@ -35,14 +39,21 @@ export function CallsList({ rows, showClient = false }: Props) {
     <ul className="divide-y divide-neutral-100">
       {rows.map((c) => {
         const Icon = ICON[c.kind];
-        const bad = c.kind === 'missed' || c.kind === 'unanswered_out';
+        const bad = c.kind === 'missed' || c.kind === 'unanswered_out' || c.kind === 'internal_missed';
         return (
           <li key={c.callId} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <Icon className={`size-4 shrink-0 ${bad ? 'text-red-600' : 'text-neutral-500'}`} aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-neutral-900">
                 <span>{t(`kind.${c.kind}`)}</span>
-                {showClient &&
+                {c.internal ? (
+                  <span className="text-xs font-normal text-neutral-700">
+                    {t('internalPair', {
+                      from: c.internal.from ?? t('internalUnknown'),
+                      to: c.internal.to ?? t('internalUnknown'),
+                    })}
+                  </span>
+                ) : showClient &&
                   (c.client ? (
                     <Link href={`/cases/${c.client.caseId}`} className="text-brand-gold-text hover:underline">
                       {c.client.name}
@@ -56,7 +67,7 @@ export function CallsList({ rows, showClient = false }: Props) {
                 {c.durationLabel && (
                   <span className="tabular-nums">{t('durationLabel', { duration: c.durationLabel })}</span>
                 )}
-                {c.agent && <span>{t(AGENT_KEY[c.kind], { name: c.agent })}</span>}
+                {c.agent && !c.internal && <span>{t(AGENT_KEY[c.kind], { name: c.agent })}</span>}
                 {c.phone && (
                   <a href={`tel:${c.phone}`} dir="ltr" className="tabular-nums hover:underline">
                     {c.phone}

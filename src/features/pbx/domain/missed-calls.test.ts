@@ -7,7 +7,7 @@ function call(over: Partial<PbxCall>): PbxCall {
   return {
     call_id: 'x', direction: 'incoming', status: 'no_answer', ended: true,
     external_phone: '0501111111', agent: null, duration_sec: null, recording_url: null,
-    started_at: '2026-12-21T10:00:00Z', ...over,
+    started_at: '2026-12-21T10:00:00Z', internal_from: null, internal_from_id: null, internal_to: null, ...over,
   };
 }
 
@@ -57,5 +57,13 @@ describe('call display helpers', () => {
     expect(callKind({ ended: true, status: 'no_answer', direction: 'incoming' })).toBe('missed');
     expect(callKind({ ended: true, status: 'busy', direction: 'outgoing' })).toBe('unanswered_out');
     expect(callKind({ ended: false, status: 'ringing', direction: null })).toBe('ongoing');
+  });
+});
+
+describe('internal calls', () => {
+  it('get their own kind and stay out of the missed tab', () => {
+    const c = call({ direction: 'outgoing', external_phone: null, internal_to: 'מזכירות', internal_from_id: '1674745827' });
+    expect(callKind(c)).toBe('internal_missed');
+    expect(callKind({ ...c, status: 'answered' })).toBe('internal');
   });
 });

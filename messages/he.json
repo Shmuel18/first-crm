@@ -3902,6 +3902,9 @@
     "filterMissed": "לא נענו",
     "filterIncoming": "נכנסות",
     "filterOutgoing": "יוצאות",
+    "filterInternal": "פנימיות",
+    "internalPair": "{from} ← {to}",
+    "internalUnknown": "שלוחה",
     "assigneeLabel": "משימה על שיחה שלא נענתה תיפתח ל:",
     "assigneeNone": "לא לפתוח משימות",
     "assigneeSaved": "נשמר",
@@ -3929,7 +3932,9 @@
       "outgoing": "יוצאת — נענתה",
       "missed": "נכנסת — לא נענתה",
       "unanswered_out": "יוצאת — לא ענו",
-      "ongoing": "בשיחה כעת"
+      "ongoing": "בשיחה כעת",
+      "internal": "פנימית — נענתה",
+      "internal_missed": "פנימית — לא נענתה"
     },
     "noRecording": "אין הקלטה"
   }

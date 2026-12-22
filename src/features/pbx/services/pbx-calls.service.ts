@@ -7,7 +7,7 @@ import type { PbxCall } from '../domain/missed-calls';
 // pbx_calls (migration 263) is service-role only (RLS on, no policies). Every
 // reader below is called AFTER the caller checked the user's permission.
 const PBX_CALL_COLUMNS =
-  'call_id, direction, status, ended, external_phone, agent, duration_sec, recording_url, started_at' as const;
+  'call_id, direction, status, ended, external_phone, agent, duration_sec, recording_url, started_at, internal_from, internal_from_id, internal_to' as const;
 
 const MISSED_WINDOW_DAYS = 30;
 const CASE_CALLS_LIMIT = 100;
@@ -27,6 +27,9 @@ export async function applyPbxCallEvent(e: PbxCallEvent, at: Date): Promise<void
     p_duration_sec: e.durationSec,
     p_recording_url: e.recordingUrl,
     p_at: at.toISOString(),
+    p_internal_from: e.internal?.from ?? null,
+    p_internal_from_id: e.internal?.fromId ?? null,
+    p_internal_to: e.internal?.to ?? null,
   });
   if (error) console.error('[applyPbxCallEvent] merge failed', { code: error.code });
 }
@@ -103,8 +106,9 @@ export async function listRecentCalls(): Promise<PbxCall[]> {
   const { data, error } = await admin
     .from('pbx_calls')
     .select(PBX_CALL_COLUMNS)
-    // Extension-to-extension calls are office noise, not client calls.
-    .or(EXTERNAL_PHONE_OR_FILTER)
+    // Real numbers + extension-to-extension calls (shown as "internal");
+    // drops leftover rows with neither (a bare ringing leg).
+    .or(`${EXTERNAL_PHONE_OR_FILTER},internal_to.not.is.null,internal_from.not.is.null`)
     .order('started_at', { ascending: false })
     .limit(ALL_CALLS_LIMIT);
   if (error) {

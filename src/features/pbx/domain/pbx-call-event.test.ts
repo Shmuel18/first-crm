@@ -73,3 +73,20 @@ describe('isExternalPhone', () => {
     expect(isExternalPhone(null)).toBe(false);
   });
 });
+
+describe('internal (extension-to-extension) legs', () => {
+  const leg = { event: 'noanswer', status: 'no_answer', caller: '', direction: 'outgoing', call_id: 'i1' };
+  it('dialled extension leg names who was called + the caller id', () => {
+    const e = parsePbxCallEvent({ ...leg, callee: '200', agent: 'מזכירות', extension: '1674745827' });
+    expect(e?.internal).toEqual({ from: null, fromId: '1674745827', to: 'מזכירות' });
+    expect(e?.externalPhone).toBeNull();
+  });
+  it('internal-id leg names who called', () => {
+    const e = parsePbxCallEvent({ ...leg, callee: '1674745827', agent: 'משה', extension: '1674745827' });
+    expect(e?.internal).toEqual({ from: 'משה', fromId: '1674745827', to: null });
+    expect(e?.externalPhone).toBeNull();
+  });
+  it('a real outgoing number is not internal', () => {
+    expect(parsePbxCallEvent({ ...leg, callee: '0527147927', agent: 'משה' })?.internal).toBeNull();
+  });
+});

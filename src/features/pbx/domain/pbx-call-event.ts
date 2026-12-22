@@ -18,7 +18,31 @@ export type PbxCallEvent = {
   agent: string | null;
   durationSec: number | null;
   recordingUrl: string | null;
+  /** Extension-to-extension call legs (see internalLeg). Null otherwise. */
+  internal: InternalLeg | null;
 };
+
+/** What one leg of an internal call tells us (migration 265). */
+export type InternalLeg = { from: string | null; fromId: string | null; to: string | null };
+
+/**
+ * ClickCall reports an internal call as outgoing with no caller and, per leg,
+ * either callee = the dialled extension ("200") — then agent is who was
+ * CALLED and extension is the caller's internal id — or callee = the caller's
+ * own internal id ("1674745827") — then agent is who CALLED. (Seen on prod
+ * 2026-12-21.) Null for a call to a real number.
+ */
+function internalLeg(body: Record<string, unknown>, direction: string | null): InternalLeg | null {
+  if (direction !== 'outgoing') return null;
+  const callee = (field(body, 'callee') ?? '').replace(/\D/g, '');
+  if (!callee || callee.startsWith('972') || isExternalPhone(callee)) return null;
+  const agent = field(body, 'agent');
+  if (callee.length <= 4) {
+    const ext = (field(body, 'extension') ?? '').replace(/\D/g, '');
+    return { from: null, fromId: ext || null, to: agent };
+  }
+  return { from: agent, fromId: callee, to: null };
+}
 
 /**
  * Comparable form of a phone: digits only, Israeli +972 folded to a leading 0.
@@ -70,7 +94,8 @@ export function parsePbxCallEvent(body: unknown): PbxCallEvent | null {
   if (!callId) return null;
   const event = (field(body, 'event') ?? '').toLowerCase();
   const direction = field(body, 'direction')?.toLowerCase() ?? null;
-  const rawPhone = field(body, direction === 'outgoing' ? 'callee' : 'caller');
+  const internal = internalLeg(body, direction);
+  const rawPhone = internal ? null : field(body, direction === 'outgoing' ? 'callee' : 'caller');
   const duration = field(body, 'duration');
   return {
     callId,
@@ -83,5 +108,6 @@ export function parsePbxCallEvent(body: unknown): PbxCallEvent | null {
     agent: field(body, 'agent'),
     durationSec: duration && /^\d+$/.test(duration) ? Number(duration) : null,
     recordingUrl: field(body, 'recording_url'),
+    internal,
   };
 }

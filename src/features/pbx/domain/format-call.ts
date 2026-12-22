@@ -17,11 +17,21 @@ export function formatCallDuration(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export type CallKind = 'incoming' | 'outgoing' | 'missed' | 'unanswered_out' | 'ongoing';
+export type CallKind =
+  | 'incoming' | 'outgoing' | 'missed' | 'unanswered_out' | 'ongoing'
+  | 'internal' | 'internal_missed';
+
+type KindInput = {
+  ended: boolean; status: string; direction: string | null;
+  internal_from?: string | null; internal_to?: string | null; internal_from_id?: string | null;
+};
+
+const isInternal = (c: KindInput): boolean => Boolean(c.internal_from || c.internal_to || c.internal_from_id);
 
 /** Which icon/label a call row gets. */
-export function callKind(c: { ended: boolean; status: string; direction: string | null }): CallKind {
+export function callKind(c: KindInput): CallKind {
   if (!c.ended) return 'ongoing';
+  if (isInternal(c)) return c.status === 'answered' ? 'internal' : 'internal_missed';
   const out = c.direction === 'outgoing';
   if (c.status === 'answered') return out ? 'outgoing' : 'incoming';
   return out ? 'unanswered_out' : 'missed';
@@ -38,6 +48,8 @@ export type CallRowView = {
   /** Null unless the viewer may hear recordings (owner only) and one exists. */
   recordingUrl: string | null;
   client: { name: string; caseId: string } | null;
+  /** Who called whom, for an extension-to-extension call. */
+  internal: { from: string | null; to: string | null } | null;
 };
 
 export function toCallRowView(
@@ -45,8 +57,13 @@ export function toCallRowView(
     call_id: string; ended: boolean; status: string; direction: string | null;
     started_at: string; duration_sec: number | null; agent: string | null;
     external_phone: string | null; recording_url: string | null;
+    internal_from?: string | null; internal_from_id?: string | null; internal_to?: string | null;
   },
-  opts: { locale: string; canHearRecordings: boolean; client?: { name: string; caseId: string } | null },
+  opts: {
+    locale: string; canHearRecordings: boolean; client?: { name: string; caseId: string } | null;
+    /** Internal id → person, learned from other calls (a leg may name only the id). */
+    internalNames?: ReadonlyMap<string, string>;
+  },
 ): CallRowView {
   const rec = c.recording_url?.startsWith('https://') ? c.recording_url : null;
   return {
@@ -60,14 +77,29 @@ export function toCallRowView(
     phone: c.external_phone,
     recordingUrl: opts.canHearRecordings ? rec : null,
     client: opts.client ?? null,
+    internal: isInternal(c)
+      ? {
+          from: c.internal_from ?? (c.internal_from_id ? opts.internalNames?.get(c.internal_from_id) ?? null : null),
+          to: c.internal_to ?? null,
+        }
+      : null,
   };
 }
 
-export const CALLS_FILTERS = ['all', 'missed', 'incoming', 'outgoing'] as const;
+export const CALLS_FILTERS = ['all', 'missed', 'incoming', 'outgoing', 'internal'] as const;
 export type CallsFilter = (typeof CALLS_FILTERS)[number];
 
 export function parseCallsFilter(raw: string | undefined): CallsFilter {
   return CALLS_FILTERS.find((f) => f === raw) ?? 'all';
+}
+
+/** Internal id → person name, from the legs that name the caller. */
+export function internalNamesById(
+  calls: ReadonlyArray<{ internal_from: string | null; internal_from_id: string | null }>,
+): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const c of calls) if (c.internal_from && c.internal_from_id) m.set(c.internal_from_id, c.internal_from);
+  return m;
 }
 
 /** Calls-screen tabs: missed = callers nobody answered (an outgoing call the
@@ -77,5 +109,6 @@ export function matchesCallsFilter(kind: CallKind, filter: CallsFilter): boolean
   if (filter === 'all') return true;
   if (filter === 'missed') return kind === 'missed';
   if (filter === 'incoming') return kind === 'incoming' || kind === 'missed';
+  if (filter === 'internal') return kind === 'internal' || kind === 'internal_missed';
   return kind === 'outgoing' || kind === 'unanswered_out';
 }

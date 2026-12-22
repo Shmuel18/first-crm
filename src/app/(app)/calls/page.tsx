@@ -9,6 +9,7 @@ import { CallsList } from '@/features/pbx/components/calls-list';
 import { MissedCallAssigneeSelect } from '@/features/pbx/components/missed-call-assignee-select';
 import {
   CALLS_FILTERS,
+  internalNamesById,
   matchesCallsFilter,
   parseCallsFilter,
   toCallRowView,
@@ -25,6 +26,7 @@ const FILTER_KEY = {
   missed: 'filterMissed',
   incoming: 'filterIncoming',
   outgoing: 'filterOutgoing',
+  internal: 'filterInternal',
 } as const;
 
 /** Every PBX call with its recording — the owner's screen (Kaufman, 2026-12-21). */
@@ -42,12 +44,14 @@ export default async function CallsPage({ searchParams }: Props) {
   const matches = await matchPhones([
     ...new Set(calls.flatMap((c) => (c.external_phone ? [c.external_phone] : []))),
   ]);
+  const internalNames = internalNamesById(calls);
   const rows = calls
     .map((c) => {
       const m = c.external_phone ? matches.get(c.external_phone) : undefined;
       return toCallRowView(c, {
         locale,
         canHearRecordings: true,
+        internalNames,
         client: m?.kind === 'client' ? { name: m.name, caseId: m.caseId } : null,
       });
     })

@@ -3902,6 +3902,9 @@
     "filterMissed": "Missed",
     "filterIncoming": "Incoming",
     "filterOutgoing": "Outgoing",
+    "filterInternal": "Internal",
+    "internalPair": "{from} → {to}",
+    "internalUnknown": "Extension",
     "assigneeLabel": "A missed call opens a task for:",
     "assigneeNone": "Do not open tasks",
     "assigneeSaved": "Saved",
@@ -3929,7 +3932,9 @@
       "outgoing": "Outgoing — answered",
       "missed": "Incoming — missed",
       "unanswered_out": "Outgoing — no answer",
-      "ongoing": "On a call"
+      "ongoing": "On a call",
+      "internal": "Internal — answered",
+      "internal_missed": "Internal — no answer"
     },
     "noRecording": "No recording"
   }

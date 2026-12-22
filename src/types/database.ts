@@ -4765,6 +4765,9 @@ export type Database = {
           external_phone: string | null
           handled_at: string | null
           handled_by: string | null
+          internal_from: string | null
+          internal_from_id: string | null
+          internal_to: string | null
           line: string | null
           queue: string | null
           recording_url: string | null
@@ -4782,6 +4785,9 @@ export type Database = {
           external_phone?: string | null
           handled_at?: string | null
           handled_by?: string | null
+          internal_from?: string | null
+          internal_from_id?: string | null
+          internal_to?: string | null
           line?: string | null
           queue?: string | null
           recording_url?: string | null
@@ -4799,6 +4805,9 @@ export type Database = {
           external_phone?: string | null
           handled_at?: string | null
           handled_by?: string | null
+          internal_from?: string | null
+          internal_from_id?: string | null
+          internal_to?: string | null
           line?: string | null
           queue?: string | null
           recording_url?: string | null
@@ -5978,6 +5987,9 @@ export type Database = {
           p_duration_sec: number | null
           p_ended: boolean
           p_external_phone: string | null
+          p_internal_from?: string | null
+          p_internal_from_id?: string | null
+          p_internal_to?: string | null
           p_line: string | null
           p_queue: string | null
           p_recording_url: string | null

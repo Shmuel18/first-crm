@@ -9,6 +9,10 @@ export type PbxCall = {
   duration_sec: number | null;
   recording_url: string | null;
   started_at: string;
+  /** Extension-to-extension calls only (migration 265). */
+  internal_from: string | null;
+  internal_from_id: string | null;
+  internal_to: string | null;
 };
 
 /** Who a calling number belongs to, as far as the CURRENT user may see. */
