@@ -67,7 +67,7 @@ DO $$
 DECLARE
   r RECORD;
   callee TEXT;
-  agent TEXT;
+  v_agent TEXT;
 BEGIN
   FOR r IN
     SELECT body_parsed b FROM public.pbx_webhook_events
@@ -77,18 +77,18 @@ BEGIN
     ORDER BY received_at
   LOOP
     callee := regexp_replace(COALESCE(r.b->>'callee', ''), '\D', '', 'g');
-    agent := NULLIF(trim(COALESCE(r.b->>'agent', '')), '');
+    v_agent := NULLIF(trim(COALESCE(r.b->>'agent', '')), '');
     IF callee = '' OR callee LIKE '0%' OR callee ~ '^1(800|801|700|599|809)' OR callee LIKE '972%' THEN
       CONTINUE;
     END IF;
     IF length(callee) <= 4 THEN
       UPDATE public.pbx_calls SET
-        internal_to = COALESCE(agent, internal_to),
+        internal_to = COALESCE(v_agent, internal_to),
         internal_from_id = COALESCE(NULLIF(regexp_replace(COALESCE(r.b->>'extension', ''), '\D', '', 'g'), ''), internal_from_id)
       WHERE call_id = r.b->>'call_id';
     ELSE
       UPDATE public.pbx_calls SET
-        internal_from = COALESCE(agent, internal_from),
+        internal_from = COALESCE(v_agent, internal_from),
         internal_from_id = callee
       WHERE call_id = r.b->>'call_id';
     END IF;
