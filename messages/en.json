@@ -3920,12 +3920,16 @@
     "callsTitle": "Calls",
     "callsCount": "{count} calls",
     "agent": "Agent: {name}",
+    "agentAnswered": "Answered by: {name}",
+    "agentRang": "Rang: {name}",
+    "agentCalled": "Called by: {name}",
+    "durationLabel": "Length: {duration}",
     "kind": {
-      "incoming": "Incoming call",
-      "outgoing": "Outgoing call",
-      "missed": "Missed",
-      "unanswered_out": "Outgoing, unanswered",
-      "ongoing": "In progress"
+      "incoming": "Incoming — answered",
+      "outgoing": "Outgoing — answered",
+      "missed": "Incoming — missed",
+      "unanswered_out": "Outgoing — no answer",
+      "ongoing": "On a call"
     },
     "noRecording": "No recording"
   }

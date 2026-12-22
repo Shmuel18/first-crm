@@ -3920,12 +3920,16 @@
     "callsTitle": "שיחות",
     "callsCount": "{count} שיחות",
     "agent": "נציג: {name}",
+    "agentAnswered": "ענה/תה: {name}",
+    "agentRang": "צלצל אצל: {name}",
+    "agentCalled": "התקשר/ה: {name}",
+    "durationLabel": "משך: {duration}",
     "kind": {
-      "incoming": "שיחה נכנסת",
-      "outgoing": "שיחה יוצאת",
-      "missed": "לא נענתה",
-      "unanswered_out": "יוצאת, לא נענתה",
-      "ongoing": "בשיחה"
+      "incoming": "נכנסת — נענתה",
+      "outgoing": "יוצאת — נענתה",
+      "missed": "נכנסת — לא נענתה",
+      "unanswered_out": "יוצאת — לא ענו",
+      "ongoing": "בשיחה כעת"
     },
     "noRecording": "אין הקלטה"
   }

@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
-import type { PbxCallEvent } from '../domain/pbx-call-event';
+import { EXTERNAL_PHONE_OR_FILTER, type PbxCallEvent } from '../domain/pbx-call-event';
 import { closeNumber } from './pbx-followup.service';
 import type { PbxCall } from '../domain/missed-calls';
 
@@ -49,13 +49,13 @@ export async function listRecentCallsForMissedPanel(): Promise<{
       .eq('ended', true)
       .neq('status', 'answered')
       .is('handled_at', null)
-      .not('external_phone', 'is', null)
+      .or(EXTERNAL_PHONE_OR_FILTER)
       .gte('started_at', since),
     admin
       .from('pbx_calls')
       .select(PBX_CALL_COLUMNS)
       .eq('status', 'answered')
-      .not('external_phone', 'is', null)
+      .or(EXTERNAL_PHONE_OR_FILTER)
       .gte('started_at', since),
   ]);
   if (missed.error || answered.error) {
@@ -103,6 +103,8 @@ export async function listRecentCalls(): Promise<PbxCall[]> {
   const { data, error } = await admin
     .from('pbx_calls')
     .select(PBX_CALL_COLUMNS)
+    // Extension-to-extension calls are office noise, not client calls.
+    .or(EXTERNAL_PHONE_OR_FILTER)
     .order('started_at', { ascending: false })
     .limit(ALL_CALLS_LIMIT);
   if (error) {

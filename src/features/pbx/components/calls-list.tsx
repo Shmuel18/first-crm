@@ -13,6 +13,16 @@ const ICON: Record<CallKind, typeof Phone> = {
   ongoing: Phone,
 };
 
+/** Who the "agent" is depends on the call: who answered, whose phone rang,
+ *  or who dialled out. */
+const AGENT_KEY = {
+  incoming: 'agentAnswered',
+  missed: 'agentRang',
+  outgoing: 'agentCalled',
+  unanswered_out: 'agentCalled',
+  ongoing: 'agent',
+} as const satisfies Record<CallKind, string>;
+
 type Props = { rows: ReadonlyArray<CallRowView>; showClient?: boolean };
 
 /** Rows of PBX calls (case dialog + the owner's calls screen). Rendering only. */
@@ -43,8 +53,10 @@ export function CallsList({ rows, showClient = false }: Props) {
               </div>
               <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-neutral-500">
                 <span>{c.timeLabel}</span>
-                {c.durationLabel && <span dir="ltr" className="tabular-nums">{c.durationLabel}</span>}
-                {c.agent && <span>{t('agent', { name: c.agent })}</span>}
+                {c.durationLabel && (
+                  <span className="tabular-nums">{t('durationLabel', { duration: c.durationLabel })}</span>
+                )}
+                {c.agent && <span>{t(AGENT_KEY[c.kind], { name: c.agent })}</span>}
                 {c.phone && (
                   <a href={`tel:${c.phone}`} dir="ltr" className="tabular-nums hover:underline">
                     {c.phone}

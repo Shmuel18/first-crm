@@ -53,7 +53,9 @@ export function toCallRowView(
     callId: c.call_id,
     kind: callKind(c),
     timeLabel: formatCallTime(c.started_at, opts.locale),
-    durationLabel: c.duration_sec ? formatCallDuration(c.duration_sec) : null,
+    // Only a real conversation has a length worth showing — on an unanswered
+    // call ClickCall's duration is ring time, which read like a short call.
+    durationLabel: c.status === 'answered' && c.duration_sec ? formatCallDuration(c.duration_sec) : null,
     agent: c.agent,
     phone: c.external_phone,
     recordingUrl: opts.canHearRecordings ? rec : null,
@@ -68,10 +70,12 @@ export function parseCallsFilter(raw: string | undefined): CallsFilter {
   return CALLS_FILTERS.find((f) => f === raw) ?? 'all';
 }
 
-/** Calls-screen tabs: missed = any unanswered; in/out = by direction. */
+/** Calls-screen tabs: missed = callers nobody answered (an outgoing call the
+ *  client didn't pick up is not "missed" — it stays under outgoing; Kaufman
+ *  found the mix confusing, 2026-12-22); in/out = by direction. */
 export function matchesCallsFilter(kind: CallKind, filter: CallsFilter): boolean {
   if (filter === 'all') return true;
-  if (filter === 'missed') return kind === 'missed' || kind === 'unanswered_out';
+  if (filter === 'missed') return kind === 'missed';
   if (filter === 'incoming') return kind === 'incoming' || kind === 'missed';
   return kind === 'outgoing' || kind === 'unanswered_out';
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePbxCallEvent, phoneMatchKey } from './pbx-call-event';
+import { isExternalPhone, parsePbxCallEvent, phoneMatchKey } from './pbx-call-event';
 
 // Shapes as ClickCall sent them on prod (numbers replaced).
 const BLANK = {
@@ -59,5 +59,17 @@ describe('phoneMatchKey', () => {
   it('rejects too-short input', () => {
     expect(phoneMatchKey('123')).toBeNull();
     expect(phoneMatchKey('')).toBeNull();
+  });
+});
+
+describe('isExternalPhone', () => {
+  it('keeps real Israeli and 1-800 numbers, drops extension ids', () => {
+    expect(isExternalPhone('0527147927')).toBe(true);
+    expect(isExternalPhone('025681681')).toBe(true);
+    expect(isExternalPhone('1800123456')).toBe(true);
+    // Kaufman ↔ secretary internal calls (prod 2026-12-21)
+    expect(isExternalPhone('1674745827')).toBe(false);
+    expect(isExternalPhone('6561699300')).toBe(false);
+    expect(isExternalPhone(null)).toBe(false);
   });
 });

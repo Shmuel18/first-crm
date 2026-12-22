@@ -32,6 +32,23 @@ export function phoneMatchKey(input: string): string | null {
   return d.length >= 7 ? d : null;
 }
 
+/**
+ * True for a number outside the office. Calls between two extensions
+ * (Kaufman ringing the secretary) come through with a short extension
+ * ("200") or ClickCall's internal id ("1674745827") as the "phone" — those
+ * are not clients and must not show up anywhere. Israeli numbers start with
+ * 0; the few 1-prefixed public numbers are 1-800/1-700/1-599/1-801/1-809.
+ * Takes a phoneMatchKey() value.
+ */
+export function isExternalPhone(key: string | null): boolean {
+  if (!key) return false;
+  return key.startsWith('0') || /^1(800|801|700|599|809)/.test(key);
+}
+
+/** Same rule as isExternalPhone, as a PostgREST or() filter on external_phone. */
+export const EXTERNAL_PHONE_OR_FILTER =
+  'external_phone.like.0*,external_phone.like.1800*,external_phone.like.1801*,external_phone.like.1700*,external_phone.like.1599*,external_phone.like.1809*';
+
 const NON_TERMINAL_EVENTS = new Set(['ringing', 'answer', '']);
 
 function field(body: Record<string, unknown>, key: string): string | null {

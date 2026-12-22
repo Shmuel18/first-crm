@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { formatPersonName } from '@/lib/utils/person-name';
 
 import { missedCallTaskTitle, missedCallWho, PBX_TASK_PHONE_KEY } from '../domain/missed-call-task';
-import type { PbxCallEvent } from '../domain/pbx-call-event';
+import { isExternalPhone, type PbxCallEvent } from '../domain/pbx-call-event';
 
 type Admin = ReturnType<typeof createAdminClient>;
 type ClientCase = { caseId: string; advisorId: string | null; name: string };
@@ -18,7 +18,7 @@ type ClientCase = { caseId: string; advisorId: string | null; name: string };
  * stored, so a failure here is logged and the call stays visible.
  */
 export async function followUpEndedCall(e: PbxCallEvent): Promise<void> {
-  if (!e.ended || !e.externalPhone) return;
+  if (!e.ended || !e.externalPhone || !isExternalPhone(e.externalPhone)) return;
   try {
     const admin = createAdminClient();
     if (e.status === 'answered') {
