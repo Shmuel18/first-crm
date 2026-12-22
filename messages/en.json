@@ -304,7 +304,9 @@
     "skipToContent": "Skip to main content",
     "unreadTasks": "{count, plural, =1 {1 open task} other {# open tasks}}",
     "calendar": "Calendar",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "more": "More",
+    "allScreens": "All screens"
   },
   "inbox": {
     "eyebrow": "Smart assistant",

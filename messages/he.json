@@ -304,7 +304,9 @@
     "skipToContent": "דלג לתוכן הראשי",
     "unreadTasks": "{count, plural, =1 {משימה אחת פתוחה} other {# משימות פתוחות}}",
     "calendar": "לוח שנה",
-    "contacts": "אנשי קשר"
+    "contacts": "אנשי קשר",
+    "more": "עוד",
+    "allScreens": "כל המסכים"
   },
   "inbox": {
     "eyebrow": "עוזר חכם",
