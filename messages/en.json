@@ -303,7 +303,8 @@
     "sidebar": "Sidebar",
     "skipToContent": "Skip to main content",
     "unreadTasks": "{count, plural, =1 {1 open task} other {# open tasks}}",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "contacts": "Contacts"
   },
   "inbox": {
     "eyebrow": "Smart assistant",
@@ -2445,7 +2446,7 @@
       "recycleBin": "Deleted cases",
       "backup": "Backup & restore",
       "agreement": "Engagement agreement",
-      "contacts": "Professional contacts",
+      "contacts": "Contacts",
       "sentMessages": "Sent messages"
     },
     "simulators": {
@@ -3688,11 +3689,11 @@
     }
   },
   "contacts": {
-    "title": "Professional contacts",
-    "subtitle": "The office's appraisers, lawyers and insurance agents. Their names are suggested in the case fields, and you can send them the case details.",
-    "add": "Add",
+    "title": "Contacts",
+    "subtitle": "Bankers, appraisers, lawyers, past clients and everyone the office works with.",
+    "add": "New",
     "delete": "Delete",
-    "empty": "No contacts of this kind yet",
+    "empty": "No contacts to show",
     "confirmDelete": "Remove {name} from the list? Names already entered on cases stay.",
     "saveFailed": "Saving failed. Try again.",
     "form": {
@@ -3706,17 +3707,28 @@
       "whatsapp": "WhatsApp",
       "email": "Email",
       "company": "Firm / company",
-      "notes": "Notes"
+      "notes": "Notes",
+      "bank": "Bank",
+      "branch": "Branch",
+      "roleTitle": "Role"
     },
     "kinds": {
       "appraiser": "Appraiser",
       "lawyer": "Lawyer",
-      "insurance_agent": "Insurance agent"
+      "insurance_agent": "Insurance agent",
+      "banker": "Banker",
+      "past_client": "Past client",
+      "referrer": "Referrer",
+      "other": "Other"
     },
     "kindsPlural": {
       "appraiser": "Appraisers",
       "lawyer": "Lawyers",
-      "insurance_agent": "Insurance agents"
+      "insurance_agent": "Insurance agents",
+      "banker": "Bankers",
+      "past_client": "Past clients",
+      "referrer": "Referrers",
+      "other": "Other"
     },
     "messageFields": {
       "clientName": "Client",
@@ -3752,6 +3764,39 @@
       "noFolders": "The case has no Drive folders yet — the email goes without access",
       "shareFailed": "Could not share the folders — the email goes without access",
       "emailSubject": "Case details — {client}"
+    },
+    "all": "All",
+    "searchPlaceholder": "Search name, phone, bank",
+    "pickOne": "Pick a contact from the list to see their card",
+    "branchShort": "Branch {branch}",
+    "casesCount": "{count, plural, =0 {No open cases} =1 {1 case} other {# cases}}",
+    "card": {
+      "back": "Back to list",
+      "call": "Call",
+      "note": "Note: {note}",
+      "activeCases": "Open cases ({count})",
+      "link": "Link to case",
+      "unlink": "Remove from case",
+      "searchCase": "Search by client name or case number",
+      "noMatch": "No results",
+      "noCases": "No open cases",
+      "showClosed": "Show {count} more closed cases",
+      "hideClosed": "Hide closed cases",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "daysAgo": "{days} days ago",
+      "merge": "Merge",
+      "mergeHint": "Merge a duplicate card into this one",
+      "mergeTitle": "Which card should merge into {name}?",
+      "confirmMerge": "Merge \"{other}\" into \"{name}\"? All of {other}'s cases move here and that card is deleted.",
+      "linkFailed": "That didn't work. Try again."
+    },
+    "onCase": {
+      "title": "Contacts on this case",
+      "add": "Add contact",
+      "pickTitle": "Add a contact to the case",
+      "empty": "No linked contacts",
+      "remove": "Remove from case"
     }
   },
   "calendar": {

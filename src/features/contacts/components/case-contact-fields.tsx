@@ -5,14 +5,14 @@ import { useTranslations } from 'next-intl';
 import type { SaveResult } from '@/features/borrowers/components/editable-field';
 
 import type { ContactCaseDetails } from '../domain/contact-message';
-import type { ContactKind, ProfessionalContact } from '../types';
+import type { CaseFieldKind, ProfessionalContact } from '../types';
 
 import { ContactField } from './contact-field';
 
 /** The case column each professional's name lives in. */
 type NameColumn = 'insurance_agent_name' | 'appraiser_name' | 'lawyer_name';
 
-const FIELDS: ReadonlyArray<{ kind: ContactKind; column: NameColumn; labelKey: string }> = [
+const FIELDS: ReadonlyArray<{ kind: CaseFieldKind; column: NameColumn; labelKey: string }> = [
   { kind: 'insurance_agent', column: 'insurance_agent_name', labelKey: 'insuranceAgent' },
   { kind: 'appraiser', column: 'appraiser_name', labelKey: 'appraiser' },
   { kind: 'lawyer', column: 'lawyer_name', labelKey: 'lawyer' },

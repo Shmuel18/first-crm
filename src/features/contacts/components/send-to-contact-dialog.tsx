@@ -29,11 +29,11 @@ import {
   type ContactMessageField,
 } from '../domain/contact-message';
 import { shareCaseFoldersWithContactAction } from '../actions/share-case-folders-with-contact';
-import type { ContactKind, ProfessionalContact } from '../types';
+import type { CaseFieldKind, ProfessionalContact } from '../types';
 
 type Props = {
   caseId: string;
-  kind: ContactKind;
+  kind: CaseFieldKind;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The directory's contacts of this kind. */

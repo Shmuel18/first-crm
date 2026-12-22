@@ -8,13 +8,13 @@ import { useTranslations } from 'next-intl';
 import { EditableField, type SaveResult } from '@/features/borrowers/components/editable-field';
 
 import type { ContactCaseDetails } from '../domain/contact-message';
-import type { ContactKind, ProfessionalContact } from '../types';
+import type { CaseFieldKind, ProfessionalContact } from '../types';
 
 import { SendToContactDialog } from './send-to-contact-dialog';
 
 type Props = {
   caseId: string;
-  kind: ContactKind;
+  kind: CaseFieldKind;
   label: string;
   value: string | null;
   onSave: (next: string | null) => Promise<SaveResult>;

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import {
   BarChart3,
+  BookUser,
   Calculator,
   CalendarDays,
   CheckSquare,
@@ -25,7 +26,7 @@ import { isNavItemActive } from './is-nav-item-active';
 
 type NavItem = {
   href: string;
-  labelKey: 'cases' | 'tasks' | 'calendar' | 'sentMessages' | 'calls' | 'inbox' | 'simulators' | 'statistics' | 'maaser' | 'collections' | 'timeClock' | 'settings';
+  labelKey: 'cases' | 'tasks' | 'calendar' | 'contacts' | 'sentMessages' | 'calls' | 'inbox' | 'simulators' | 'statistics' | 'maaser' | 'collections' | 'timeClock' | 'settings';
   icon: React.ComponentType<{ className?: string }>;
   badge?: number;
   criticalBadge?: number;
@@ -50,6 +51,7 @@ const BASE_TOP_ITEMS: readonly NavItem[] = [
   { href: '/cases', labelKey: 'cases', icon: LayoutDashboard },
   { href: '/tasks', labelKey: 'tasks', icon: CheckSquare },
   { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
+  { href: '/contacts', labelKey: 'contacts', icon: BookUser },
   { href: '/sent-messages', labelKey: 'sentMessages', icon: Send },
   // Owner-only, like the tithe ledger (same is_owner gate).
   { href: '/calls', labelKey: 'calls', icon: Phone, maaserOnly: true },

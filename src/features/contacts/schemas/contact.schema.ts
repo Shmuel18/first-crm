@@ -20,6 +20,12 @@ export const ContactFormSchema = z.object({
     z.email({ error: 'common.errors.invalidEmail' }).max(254).nullable().optional(),
   ),
   company: optionalText(120),
+  bank_id: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.uuid().nullable().optional(),
+  ),
+  branch: optionalText(60),
+  role_title: optionalText(80),
   notes: optionalText(1000),
 });
 

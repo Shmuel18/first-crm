@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { Loader2 } from 'lucide-react';
@@ -20,13 +20,14 @@ import { Input } from '@/components/ui/input';
 import { createContactAction } from '../actions/create-contact';
 import { updateContactAction } from '../actions/update-contact';
 import { CONTACT_ACTION_INITIAL, type ContactActionState } from '../schemas/contact.schema';
-import { CONTACT_KINDS, type ContactKind, type ProfessionalContact } from '../types';
+import { CONTACT_KINDS, type BankOption, type ContactKind, type ProfessionalContact } from '../types';
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contact: ProfessionalContact | null;
   defaultKind: ContactKind;
+  banks: ReadonlyArray<BankOption>;
 };
 
 function SubmitButton() {
@@ -40,7 +41,7 @@ function SubmitButton() {
 }
 
 /** Add / edit one professional. The parent keys it by contact id. */
-export function ContactFormDialog({ open, onOpenChange, contact, defaultKind }: Props) {
+export function ContactFormDialog({ open, onOpenChange, contact, defaultKind, banks }: Props) {
   const t = useTranslations('contacts');
   const tc = useTranslations('common');
   const action = contact ? updateContactAction : createContactAction;
@@ -59,6 +60,8 @@ export function ContactFormDialog({ open, onOpenChange, contact, defaultKind }: 
   const typed = !state.ok ? state.values : undefined;
   const value = (key: keyof ProfessionalContact): string =>
     typed?.[key] ?? (contact?.[key] as string | null | undefined) ?? '';
+  // Controlled: the bank / branch fields only show for a banker.
+  const [kind, setKind] = useState<string>(typed?.kind ?? contact?.kind ?? defaultKind);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -69,7 +72,7 @@ export function ContactFormDialog({ open, onOpenChange, contact, defaultKind }: 
         <form action={formAction} className="space-y-4" noValidate>
           {contact && <input type="hidden" name="id" value={contact.id} />}
           <FormField label={t('fields.kind')} required error={errors.kind}>
-            <NativeSelect name="kind" defaultValue={typed?.kind ?? contact?.kind ?? defaultKind}>
+            <NativeSelect name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
               {CONTACT_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {t(`kinds.${k}`)}
@@ -79,6 +82,26 @@ export function ContactFormDialog({ open, onOpenChange, contact, defaultKind }: 
           </FormField>
           <FormField label={t('fields.name')} required error={errors.name}>
             <Input name="name" defaultValue={value('name')} maxLength={120} autoFocus />
+          </FormField>
+          {kind === 'banker' && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label={t('fields.bank')} error={errors.bank_id}>
+                <NativeSelect name="bank_id" defaultValue={value('bank_id')}>
+                  <option value="">—</option>
+                  {banks.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label={t('fields.branch')} error={errors.branch}>
+                <Input name="branch" defaultValue={value('branch')} maxLength={60} />
+              </FormField>
+            </div>
+          )}
+          <FormField label={t('fields.roleTitle')} error={errors.role_title}>
+            <Input name="role_title" defaultValue={value('role_title')} maxLength={80} />
           </FormField>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label={t('fields.phone')} error={errors.phone}>

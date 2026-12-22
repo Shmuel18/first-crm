@@ -1982,6 +1982,7 @@ export type Database = {
         Row: {
           bank_id: string
           bank_status_id: string | null
+          banker_contact_id: string | null
           banker_email: string | null
           banker_name: string | null
           banker_phone: string | null
@@ -2000,6 +2001,7 @@ export type Database = {
         Insert: {
           bank_id: string
           bank_status_id?: string | null
+          banker_contact_id?: string | null
           banker_email?: string | null
           banker_name?: string | null
           banker_phone?: string | null
@@ -2018,6 +2020,7 @@ export type Database = {
         Update: {
           bank_id?: string
           bank_status_id?: string | null
+          banker_contact_id?: string | null
           banker_email?: string | null
           banker_name?: string | null
           banker_phone?: string | null
@@ -2277,6 +2280,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      case_contacts: {
+        Row: {
+          case_id: string
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+        }
+        Insert: {
+          case_id: string
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+        }
+        Update: {
+          case_id?: string
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+        }
+        Relationships: []
       }
       case_expenses: {
         Row: {
@@ -3946,6 +3973,8 @@ export type Database = {
       }
       professional_contacts: {
         Row: {
+          bank_id: string | null
+          branch: string | null
           company: string | null
           created_at: string
           created_by: string | null
@@ -3956,11 +3985,14 @@ export type Database = {
           name: string
           notes: string | null
           phone: string | null
+          role_title: string | null
           updated_at: string
           updated_by: string | null
           whatsapp: string | null
         }
         Insert: {
+          bank_id?: string | null
+          branch?: string | null
           company?: string | null
           created_at?: string
           created_by?: string | null
@@ -3971,11 +4003,14 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string | null
+          role_title?: string | null
           updated_at?: string
           updated_by?: string | null
           whatsapp?: string | null
         }
         Update: {
+          bank_id?: string | null
+          branch?: string | null
           company?: string | null
           created_at?: string
           created_by?: string | null
@@ -3986,6 +4021,7 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          role_title?: string | null
           updated_at?: string
           updated_by?: string | null
           whatsapp?: string | null
@@ -5869,6 +5905,14 @@ export type Database = {
           payment_count: number
         }[]
       }
+      contact_case_links: {
+        Args: { p_case_id?: string; p_contact_id?: string }
+        Returns: {
+          case_id: string
+          contact_id: string
+          via: string
+        }[]
+      }
       consume_public_contact_rate_limit: {
         Args: { p_subject: string }
         Returns: boolean
@@ -6041,6 +6085,10 @@ export type Database = {
       }
       delete_calendar_event: {
         Args: { p_id: string }
+        Returns: boolean
+      }
+      merge_professional_contacts: {
+        Args: { p_keep: string; p_remove: string }
         Returns: boolean
       }
       soft_delete_professional_contact: {

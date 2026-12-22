@@ -1,4 +1,4 @@
-import type { ContactKind } from '../types';
+import type { CaseFieldKind } from '../types';
 
 /** The case details a professional may need, in display order. */
 export const CONTACT_MESSAGE_FIELDS = [
@@ -21,7 +21,7 @@ export type ContactCaseDetails = Record<ContactMessageField, string | null>;
  * lawyer and an insurance agent work on the client's identity and the loan.
  * The advisor can tick more or fewer in the dialog.
  */
-export function defaultFieldsFor(kind: ContactKind): ContactMessageField[] {
+export function defaultFieldsFor(kind: CaseFieldKind): ContactMessageField[] {
   switch (kind) {
     case 'appraiser':
       return ['clientName', 'phone', 'city', 'gushHelka', 'propertyValue', 'bank'];

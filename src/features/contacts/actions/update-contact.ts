@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 
 import { z } from 'zod';
 
-import { userHasPermission } from '@/lib/auth/permissions';
 import { createClient } from '@/lib/supabase/server';
 
 import type { ContactActionState } from '../schemas/contact.schema';
@@ -19,7 +18,6 @@ export async function updateContactAction(
   if (!id.success) return { ok: false, error: 'unknown' };
   const parsed = await parseContactForm(formData);
   if (!parsed.ok) return parsed.state;
-  if (!(await userHasPermission('manage_lookups'))) return { ok: false, error: 'unauthorized' };
 
   const supabase = await createClient();
   const { data: userRes } = await supabase.auth.getUser();
@@ -33,6 +31,6 @@ export async function updateContactAction(
     console.error('[updateContact] update failed', error.code);
     return { ok: false, error: 'unknown' };
   }
-  revalidatePath('/settings/contacts');
+  revalidatePath('/contacts');
   return { ok: true };
 }

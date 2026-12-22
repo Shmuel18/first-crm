@@ -49,6 +49,7 @@ const BACKUP_TABLES = [
   'professional_contacts',
   'calendar_events',
   'calendar_event_participants',
+  'case_contacts',
   'reminder_rules',
   'holidays',
   'roles',

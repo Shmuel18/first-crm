@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 
 import { notFound } from 'next/navigation';
 
-import { MessagesSquare, Receipt, UserCircle2, Wallet } from 'lucide-react';
+import { BookUser, MessagesSquare, Receipt, UserCircle2, Wallet } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { CaseBorrowerCard } from '@/features/borrowers/components/case-borrower-card';
@@ -27,6 +27,7 @@ import {
 } from '@/features/cases/services/case-lookups.service';
 import { getMyCaseBlockPreferences } from '@/features/cases/services/case-block-preferences.service';
 import { totalRequestedLoan } from '@/features/cases/domain/total-requested-loan';
+import { CaseContactsSection } from '@/features/contacts/components/case-contacts-section';
 import { contactCaseDetails } from '@/features/contacts/domain/contact-case-details';
 import { listProfessionalContacts } from '@/features/contacts/services/contacts.service';
 import { listCaseProperties } from '@/features/cases/services/case-properties.service';
@@ -66,6 +67,7 @@ export default async function CaseDetailPage({ params }: Props) {
     canEditCase,
     isManager,
     professionalContacts,
+    tContacts,
   ] = await Promise.all([
     getTranslations('case'),
     getTranslations('caseComments'),
@@ -107,6 +109,7 @@ export default async function CaseDetailPage({ params }: Props) {
     // Manager (is_admin): gates the dashboard unread-star stamp below.
     isCurrentUserAdmin(),
     listProfessionalContacts(),
+    getTranslations('contacts'),
   ]);
 
   if (!caseData) notFound();
@@ -349,6 +352,10 @@ export default async function CaseDetailPage({ params }: Props) {
             canAssignAdvisor={canAssignAdvisor}
             locale={locale}
           />
+
+          <Suspense fallback={<CaseBlockSkeleton title={tContacts('onCase.title')} icon={<BookUser />} />}>
+            <CaseContactsSection caseId={caseData.id} canEdit={canEditCase} />
+          </Suspense>
 
           {/* Documentation (internal team thread) — intentionally last on the
             page: it's a running log, not a data-entry block, so it sits below

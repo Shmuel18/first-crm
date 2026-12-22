@@ -25,6 +25,6 @@ export async function deleteContactAction(contactId: string): Promise<Result> {
     console.error('[deleteContact] failed', error.code);
     return { ok: false, error: 'unknown' };
   }
-  revalidatePath('/settings/contacts');
+  revalidatePath('/contacts');
   return { ok: true };
 }

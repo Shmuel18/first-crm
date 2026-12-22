@@ -303,7 +303,8 @@
     "sidebar": "סרגל צד",
     "skipToContent": "דלג לתוכן הראשי",
     "unreadTasks": "{count, plural, =1 {משימה אחת פתוחה} other {# משימות פתוחות}}",
-    "calendar": "לוח שנה"
+    "calendar": "לוח שנה",
+    "contacts": "אנשי קשר"
   },
   "inbox": {
     "eyebrow": "עוזר חכם",
@@ -2445,7 +2446,7 @@
       "recycleBin": "ארכיון מחוקים",
       "backup": "גיבוי ושחזור",
       "agreement": "הסכם התקשרות",
-      "contacts": "אנשי קשר מקצועיים",
+      "contacts": "אנשי קשר",
       "sentMessages": "הודעות יוצאות"
     },
     "simulators": {
@@ -3688,11 +3689,11 @@
     }
   },
   "contacts": {
-    "title": "אנשי קשר מקצועיים",
-    "subtitle": "השמאים, עורכי הדין וסוכני הביטוח של המשרד. השמות מוצעים בשדות התיק, ואפשר לשלוח להם את פרטי התיק.",
-    "add": "הוסף",
+    "title": "אנשי קשר",
+    "subtitle": "בנקאים, שמאים, עורכי דין, לקוחות עבר וכל מי שהמשרד עובד איתו.",
+    "add": "חדש",
     "delete": "מחק",
-    "empty": "אין עדיין אנשי קשר מהסוג הזה",
+    "empty": "אין אנשי קשר להצגה",
     "confirmDelete": "למחוק את {name} מהרשימה? שמות שכבר הוזנו בתיקים יישארו.",
     "saveFailed": "השמירה נכשלה. נסה שוב.",
     "form": {
@@ -3706,17 +3707,28 @@
       "whatsapp": "וואטסאפ",
       "email": "מייל",
       "company": "משרד / חברה",
-      "notes": "הערות"
+      "notes": "הערות",
+      "bank": "בנק",
+      "branch": "סניף",
+      "roleTitle": "תפקיד"
     },
     "kinds": {
       "appraiser": "שמאי",
       "lawyer": "עורך דין",
-      "insurance_agent": "סוכן ביטוח"
+      "insurance_agent": "סוכן ביטוח",
+      "banker": "בנקאי/ת",
+      "past_client": "לקוח עבר",
+      "referrer": "ממליץ",
+      "other": "אחר"
     },
     "kindsPlural": {
       "appraiser": "שמאים",
       "lawyer": "עורכי דין",
-      "insurance_agent": "סוכני ביטוח"
+      "insurance_agent": "סוכני ביטוח",
+      "banker": "בנקאים",
+      "past_client": "לקוחות עבר",
+      "referrer": "ממליצים",
+      "other": "אחר"
     },
     "messageFields": {
       "clientName": "לקוח",
@@ -3752,6 +3764,39 @@
       "noFolders": "לתיק אין עדיין תיקיות בדרייב — המייל יישלח בלי גישה",
       "shareFailed": "לא הצלחנו לשתף את התיקיות — המייל יישלח בלי גישה",
       "emailSubject": "פרטי תיק — {client}"
+    },
+    "all": "הכל",
+    "searchPlaceholder": "חיפוש שם, טלפון, בנק",
+    "pickOne": "בחר איש קשר מהרשימה כדי לראות את הכרטיס שלו",
+    "branchShort": "סניף {branch}",
+    "casesCount": "{count, plural, =0 {אין תיקים פתוחים} =1 {תיק אחד} other {# תיקים}}",
+    "card": {
+      "back": "חזרה לרשימה",
+      "call": "חיוג",
+      "note": "הערה: {note}",
+      "activeCases": "תיקים פעילים ({count})",
+      "link": "שיוך לתיק",
+      "unlink": "הסר שיוך לתיק",
+      "searchCase": "חיפוש לפי שם לקוח או מספר תיק",
+      "noMatch": "לא נמצאו תוצאות",
+      "noCases": "אין תיקים פעילים",
+      "showClosed": "הצג עוד {count} תיקים שהסתיימו",
+      "hideClosed": "הסתר תיקים שהסתיימו",
+      "today": "היום",
+      "yesterday": "אתמול",
+      "daysAgo": "לפני {days} ימים",
+      "merge": "איחוד",
+      "mergeHint": "איחוד כרטיס כפול לתוך הכרטיס הזה",
+      "mergeTitle": "איזה כרטיס לאחד לתוך {name}?",
+      "confirmMerge": "לאחד את \"{other}\" לתוך \"{name}\"? כל התיקים של {other} יעברו לכאן והכרטיס שלו יימחק.",
+      "linkFailed": "הפעולה נכשלה. נסה שוב."
+    },
+    "onCase": {
+      "title": "אנשי קשר בתיק",
+      "add": "הוסף איש קשר",
+      "pickTitle": "הוספת איש קשר לתיק",
+      "empty": "אין אנשי קשר משויכים",
+      "remove": "הסר מהתיק"
     }
   },
   "calendar": {
