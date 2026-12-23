@@ -21,7 +21,7 @@ type Props = {
 
 /**
  * A manager pastes an employee's ClickCall "c2c link" (IP-extensions screen →
- * edit → c2c link). The field is a password input so the link (it holds the
+ * edit → c2c link). The link field is masked so the link (it holds the
  * extension's secret) never sits readable on screen; it is never shown again.
  */
 export function DialLinkDialog({ open, onOpenChange, person }: Props) {
@@ -63,6 +63,8 @@ export function DialLinkDialog({ open, onOpenChange, person }: Props) {
             <Label htmlFor="dial-ext">{t('dialLinkExtension')}</Label>
             <Input
               id="dial-ext"
+              name="pbx-extension"
+              autoComplete="off"
               inputMode="numeric"
               dir="ltr"
               value={extension}
@@ -74,12 +76,20 @@ export function DialLinkDialog({ open, onOpenChange, person }: Props) {
             <Label htmlFor="dial-link">{t('dialLinkField')}</Label>
             <Input
               id="dial-link"
-              type="password"
+              name="pbx-dial-link"
+              // A text input masked with CSS, NOT type="password": Chrome treats a
+              // password field as a login form and autofills the office user's
+              // saved username + password into these two fields.
+              type="text"
               autoComplete="off"
+              spellCheck={false}
+              data-1p-ignore
+              data-lpignore="true"
               dir="ltr"
               value={link}
               onChange={(e) => setLink(e.target.value)}
               placeholder="https://app.telclick.co.il/click2call.php?…"
+              className="[-webkit-text-security:disc]"
             />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
