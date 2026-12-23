@@ -26,7 +26,10 @@ export function ClientCard({ client }: { client: ClientListItem }) {
         <ContactInitials name={client.name} large />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-xl font-semibold text-neutral-900">{client.name}</h2>
-          <p className="text-sm text-neutral-500">{[t('clients.subtitle'), ...phones].join(' · ')}</p>
+          <p className="text-sm text-neutral-500">{t('clients.subtitle')}</p>
+          <p dir="ltr" className="mt-1 text-start text-sm text-neutral-700 rtl:text-end">
+            {[...phones, client.email].filter(Boolean).join(' · ') || t('clients.noDetails')}
+          </p>
         </div>
       </div>
 

@@ -3806,7 +3806,8 @@
       "chip": "Clients",
       "subtitle": "Client",
       "callLandline": "Call landline",
-      "cases": "Cases ({count})"
+      "cases": "Cases ({count})",
+      "noDetails": "No phone or email on file"
     }
   },
   "calendar": {

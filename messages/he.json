@@ -3806,7 +3806,8 @@
       "chip": "לקוחות",
       "subtitle": "לקוח",
       "callLandline": "חיוג לנייח",
-      "cases": "תיקים ({count})"
+      "cases": "תיקים ({count})",
+      "noDetails": "אין טלפון או מייל בתיק"
     }
   },
   "calendar": {
