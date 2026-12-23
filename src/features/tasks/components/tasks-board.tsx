@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import {
-  closestCorners,
   DndContext,
   KeyboardSensor,
   PointerSensor,
@@ -15,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import type { Locale } from '@/lib/i18n/direction';
 
 import { BOARD_COLUMNS, useBoardDrag } from '../hooks/use-board-drag';
+import { boardCollision } from './board-collision';
 import { boardCoordinateGetter } from './board-coordinate-getter';
 import { TaskBoardColumn } from './task-board-column';
 import { TaskFormDialog } from './task-form-dialog';
@@ -59,7 +59,7 @@ export function TasksBoard({
     setSyncedRef(tasks);
     setItems(tasks);
   }
-  const { columnTasks, onDragEnd } = useBoardDrag(items, setItems, order);
+  const { columnTasks, onDragEnd, moveTo } = useBoardDrag(items, setItems, order);
 
   const [editing, setEditing] = useState<TaskWithRelations | null>(null);
   const [reassignTarget, setReassignTarget] = useState<TaskWithRelations | null>(null);
@@ -84,7 +84,7 @@ export function TasksBoard({
 
   return (
     <>
-      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={boardCollision} onDragEnd={onDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {BOARD_COLUMNS.map((status) => (
             <TaskBoardColumn
@@ -97,6 +97,7 @@ export function TasksBoard({
               onOpen={setEditing}
               onReassign={setReassignTarget}
               onThread={setThreadTarget}
+              onMove={moveTo}
             />
           ))}
         </div>

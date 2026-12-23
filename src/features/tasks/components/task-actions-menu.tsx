@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type ReactElement } from 'react';
 
-import { Clock, MoreHorizontal, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeftRight, Clock, MoreHorizontal, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -27,13 +27,18 @@ import {
 import { deleteTaskAction } from '../actions/delete-task';
 import { snoozeTaskAction } from '../actions/snooze-task';
 
-import type { TaskWithRelations } from '../types';
+import type { TaskStatus, TaskWithRelations } from '../types';
+
+/** Columns the board's "move to" offers (snooze has its own timed items). */
+const MOVE_TARGETS: readonly TaskStatus[] = ['pending', 'in_progress', 'completed'];
 
 type Props = {
   task: TaskWithRelations;
   /** Open the task editor — the list row passes onEdit, the board card onOpen. */
   onEdit: (task: TaskWithRelations) => void;
   onReassign?: (task: TaskWithRelations) => void;
+  /** Board only: move to another column without dragging (phones). */
+  onMove?: (task: TaskWithRelations, status: TaskStatus) => void;
   /**
    * The "⋯" trigger element. Each surface styles it itself (and the board
    * stops click/pointer propagation so opening the menu doesn't start a drag
@@ -47,11 +52,12 @@ type Props = {
  * card so the two can never drift apart again. Owns the snooze + delete
  * behavior and the delete-confirm dialog.
  *
- * Status changes deliberately live OUTSIDE this menu — the list has a status
- * badge dropdown, the board changes status by dragging between columns — and
- * so does the complete toggle, so neither appears here.
+ * The list changes status from its badge dropdown; the board passes onMove so
+ * its cards get "move to" items here — dragging between columns alone left
+ * phone users (stacked columns) unable to reach "in progress".
  */
-export function TaskActionsMenu({ task, onEdit, onReassign, trigger }: Props) {
+export function TaskActionsMenu({ task, onEdit, onReassign, onMove, trigger }: Props) {
+  const ts = useTranslations('tasks.status');
   const t = useTranslations('tasks');
   const tc = useTranslations('common');
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -93,6 +99,17 @@ export function TaskActionsMenu({ task, onEdit, onReassign, trigger }: Props) {
               <UserPlus className="size-3.5 me-2" />
               {t('reassign')}
             </DropdownMenuItem>
+          )}
+          {onMove && (
+            <>
+              <DropdownMenuSeparator />
+              {MOVE_TARGETS.filter((s) => s !== task.status).map((s) => (
+                <DropdownMenuItem key={s} onClick={() => onMove(task, s)}>
+                  <ArrowLeftRight className="size-3.5 me-2" />
+                  {t('moveTo', { status: ts(s) })}
+                </DropdownMenuItem>
+              ))}
+            </>
           )}
           {canSnooze && (
             <>

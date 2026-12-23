@@ -30,6 +30,7 @@ export function useBoardDrag(
 ): {
   columnTasks: (status: TaskStatus) => TaskWithRelations[];
   onDragEnd: (event: DragEndEvent) => void;
+  moveTo: (task: TaskWithRelations, status: TaskStatus) => void;
 } {
   const tc = useTranslations('common');
   const [order, setOrder] = useState<ReadonlyArray<string>>(initialOrder);
@@ -77,9 +78,13 @@ export function useBoardDrag(
       return;
     }
 
+    saveOrder(mergeColumnOrder(order, placeAt(columnIds, taskId, index)));
+    changeStatus(taskId, target);
+  };
+
+  const changeStatus = (taskId: string, target: TaskStatus): void => {
     const previousItems = items;
     setItems((cur) => cur.map((it) => (it.id === taskId ? { ...it, status: target } : it)));
-    saveOrder(mergeColumnOrder(order, placeAt(columnIds, taskId, index)));
     void changeTaskStatusAction(taskId, target).then((res) => {
       if (res.ok) return;
       setItems(previousItems);
@@ -87,5 +92,13 @@ export function useBoardDrag(
     });
   };
 
-  return { columnTasks, onDragEnd };
+  // The ⋯ menu's "move to" — the only way on a phone, where the columns stack
+  // and dragging between them is impractical. Lands at the top of the column.
+  const moveTo = (task: TaskWithRelations, target: TaskStatus): void => {
+    if (task.status === target) return;
+    saveOrder(mergeColumnOrder(order, placeAt(columnTasks(target).map((t) => t.id), task.id, 0)));
+    changeStatus(task.id, target);
+  };
+
+  return { columnTasks, onDragEnd, moveTo };
 }

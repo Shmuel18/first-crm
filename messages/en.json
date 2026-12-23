@@ -3449,7 +3449,8 @@
       "managerIntro": "The tasks you gave these employees haven't been updated for over two business days:",
       "managerCta": "Open tasks",
       "managerFooter": "Automatic email, sent once each morning. The employees themselves were reminded after one business day."
-    }
+    },
+    "moveTo": "Move to: {status}"
   },
   "notifications": {
     "title": "Notifications",

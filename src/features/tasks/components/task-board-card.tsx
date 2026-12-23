@@ -15,7 +15,7 @@ import { formatPersonName } from '@/lib/utils/person-name';
 import { formatDueDate, isImmediateTask, isOverdue, priorityEdgeColor } from '../domain/task-state';
 import { TaskActionsMenu } from './task-actions-menu';
 
-import type { TaskWithRelations } from '../types';
+import type { TaskStatus, TaskWithRelations } from '../types';
 
 type Props = {
   task: TaskWithRelations;
@@ -23,9 +23,10 @@ type Props = {
   onOpen: (task: TaskWithRelations) => void;
   onReassign?: (task: TaskWithRelations) => void;
   onThread?: (task: TaskWithRelations) => void;
+  onMove?: (task: TaskWithRelations, status: TaskStatus) => void;
 };
 
-export function TaskBoardCard({ task, locale, onOpen, onReassign, onThread }: Props) {
+export function TaskBoardCard({ task, locale, onOpen, onReassign, onThread, onMove }: Props) {
   const t = useTranslations('tasks');
   const tc = useTranslations('common');
   // Sortable (mig 260): drag up/down inside a column for the personal order,
@@ -113,6 +114,7 @@ export function TaskBoardCard({ task, locale, onOpen, onReassign, onThread }: Pr
           task={task}
           onEdit={onOpen}
           onReassign={onReassign}
+          onMove={onMove}
           trigger={
             <button
               type="button"

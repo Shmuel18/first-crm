@@ -25,6 +25,7 @@ type Props = {
   onOpen: (task: TaskWithRelations) => void;
   onReassign?: (task: TaskWithRelations) => void;
   onThread?: (task: TaskWithRelations) => void;
+  onMove?: (task: TaskWithRelations, status: TaskStatus) => void;
 };
 
 export function TaskBoardColumn({
@@ -36,6 +37,7 @@ export function TaskBoardColumn({
   onOpen,
   onReassign,
   onThread,
+  onMove,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
@@ -68,6 +70,7 @@ export function TaskBoardColumn({
                 onOpen={onOpen}
                 onReassign={onReassign}
                 onThread={onThread}
+                onMove={onMove}
               />
             ))
           )}
