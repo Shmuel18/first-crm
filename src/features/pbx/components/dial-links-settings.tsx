@@ -13,10 +13,14 @@ import { removeDialLinkAction } from '../actions/remove-dial-link';
 import { DialLinkDialog } from './dial-link-dialog';
 
 type Person = { id: string; first_name: string | null; last_name: string | null };
-type Props = { people: ReadonlyArray<Person>; extensions: Readonly<Record<string, string>> };
+type Props = {
+  people: ReadonlyArray<Person>;
+  extensions: Readonly<Record<string, string>>;
+  defaultOpen?: boolean;
+};
 
-/** Owner-only, on the calls screen: which employee dials from which desk phone. */
-export function DialLinksSettings({ people, extensions }: Props) {
+/** Managers (settings) and the owner (calls screen): who dials from which desk phone. */
+export function DialLinksSettings({ people, extensions, defaultOpen = false }: Props) {
   const t = useTranslations('pbx');
   const [editing, setEditing] = useState<{ id: string; name: string; extension: string | null } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -29,7 +33,7 @@ export function DialLinksSettings({ people, extensions }: Props) {
     });
 
   return (
-    <details className="group rounded-xl border border-neutral-200 bg-white px-4 py-3">
+    <details open={defaultOpen} className="group rounded-xl border border-neutral-200 bg-white px-4 py-3">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-neutral-800">
         <PhoneCall className="size-4 text-brand-gold-text" aria-hidden="true" />
         {t('dialLinksTitle')}

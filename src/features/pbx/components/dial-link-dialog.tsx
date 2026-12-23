@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * Owner pastes an employee's ClickCall "c2c link" (IP-extensions screen →
+ * A manager pastes an employee's ClickCall "c2c link" (IP-extensions screen →
  * edit → c2c link). The field is a password input so the link (it holds the
  * extension's secret) never sits readable on screen; it is never shown again.
  */

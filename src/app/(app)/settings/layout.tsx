@@ -9,6 +9,7 @@ import {
   Landmark,
   LayoutGrid,
   ListChecks,
+  PhoneCall,
   Plug,
   ScrollText,
   ShieldCheck,
@@ -83,6 +84,7 @@ const NAV_SECTIONS: SettingsNavSection[] = [
       { href: '/settings/checklists', labelKey: 'checklists', icon: ListChecks, adminOnly: true },
       { href: '/settings/simulators', labelKey: 'simulators', icon: Calculator, permission: 'manage_simulator_settings' },
       { href: '/settings/integrations', labelKey: 'integrations', icon: Plug, adminOnly: true },
+      { href: '/settings/desk-phones', labelKey: 'deskPhones', icon: PhoneCall, adminOnly: true },
     ],
   },
   {

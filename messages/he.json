@@ -2449,7 +2449,8 @@
       "backup": "גיבוי ושחזור",
       "agreement": "הסכם התקשרות",
       "contacts": "אנשי קשר",
-      "sentMessages": "הודעות יוצאות"
+      "sentMessages": "הודעות יוצאות",
+      "deskPhones": "טלפונים שולחניים"
     },
     "simulators": {
       "pageTitle": "הגדרות סימולטור",

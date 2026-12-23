@@ -2449,7 +2449,8 @@
       "backup": "Backup & restore",
       "agreement": "Engagement agreement",
       "contacts": "Contacts",
-      "sentMessages": "Sent messages"
+      "sentMessages": "Sent messages",
+      "deskPhones": "Desk phones"
     },
     "simulators": {
       "pageTitle": "Simulator settings",
