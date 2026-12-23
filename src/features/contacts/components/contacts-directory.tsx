@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from 'react';
 
-import Link from 'next/link';
-
 import { Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -15,7 +13,7 @@ import { CONTACT_KINDS, type BankOption, type ClientListItem, type ContactKind, 
 
 import { ClientRow } from './client-row';
 import { ContactFormDialog } from './contact-form-dialog';
-import { ContactInitials } from './contact-initials';
+import { ContactRow } from './contact-row';
 
 type Props = {
   contacts: ReadonlyArray<ContactListItem>;
@@ -89,26 +87,7 @@ export function ContactsDirectory({ contacts, clients, selectedId, banks }: Prop
       ) : (
         <ul className="divide-y divide-neutral-100">
           {visible.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/contacts?id=${c.id}`}
-                scroll={false}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-neutral-50',
-                  c.id === selectedId && 'bg-brand-gold-soft hover:bg-brand-gold-soft',
-                )}
-              >
-                <ContactInitials name={c.name} />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-neutral-900">{c.name}</span>
-                  <span className="block truncate text-xs text-neutral-500">
-                    {[c.bankName ?? t(`kinds.${c.kind}`), c.branch && t('branchShort', { branch: c.branch }), t('casesCount', { count: c.activeCases })]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </span>
-              </Link>
-            </li>
+            <ContactRow key={c.id} contact={c} selected={c.id === selectedId} />
           ))}
           {visibleClients.map((c) => (
             <ClientRow key={`client-${c.id}`} client={c} selected={c.id === selectedId} />
