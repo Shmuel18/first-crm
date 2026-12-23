@@ -4790,6 +4790,45 @@ export type Database = {
         }
         Relationships: []
       }
+      pbx_dial_links: {
+        Row: {
+          extension: string
+          secret_enc: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        Insert: {
+          extension: string
+          secret_enc: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          extension?: string
+          secret_enc?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pbx_dial_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pbx_dial_links_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pbx_calls: {
         Row: {
           agent: string | null
@@ -5957,6 +5996,7 @@ export type Database = {
         Args: { p_from?: string; p_period?: string; p_to?: string }
         Returns: Json
       }
+      has_desk_phone: { Args: never; Returns: boolean }
       has_permission: { Args: { perm_key: string }; Returns: boolean }
       has_permission_for: {
         Args: { p_user_id: string; perm_key: string }

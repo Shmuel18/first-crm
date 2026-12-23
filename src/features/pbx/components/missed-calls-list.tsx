@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { LeadFormDialog } from '@/features/leads/components/lead-form-dialog';
+import { DeskDialButton } from '@/features/pbx/components/desk-dial-button';
 
 import { markMissedCallHandledAction } from '../actions/mark-missed-call-handled';
 import type { CallMatch } from '../domain/missed-calls';
@@ -71,6 +72,7 @@ export function MissedCallsList({ rows, assignees }: Props) {
               <a href={`tel:${r.phone}`} dir="ltr" className="text-sm font-medium text-neutral-900 tabular-nums hover:underline">
                 {r.phone}
               </a>
+              <DeskDialButton phone={r.phone} className="ms-1 align-middle" />
               <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-neutral-500">
                 <span>{r.lastAtLabel}</span>
                 {r.count > 1 && <span>{t('times', { count: r.count })}</span>}

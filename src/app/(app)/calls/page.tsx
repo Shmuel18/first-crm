@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { CallsList } from '@/features/pbx/components/calls-list';
+import { DialLinksSettings } from '@/features/pbx/components/dial-links-settings';
 import { MissedCallAssigneeSelect } from '@/features/pbx/components/missed-call-assignee-select';
 import {
   CALLS_FILTERS,
@@ -15,6 +16,7 @@ import {
   toCallRowView,
 } from '@/features/pbx/domain/format-call';
 import { matchPhones } from '@/features/pbx/services/call-matches.service';
+import { listDialLinkStatus } from '@/features/pbx/services/dial-links.service';
 import { getMissedCallAssignee, listRecentCalls } from '@/features/pbx/services/pbx-calls.service';
 import { listAssignableProfiles } from '@/features/tasks/services/tasks.service';
 import { isCurrentUserOwner } from '@/lib/auth/permissions';
@@ -34,12 +36,13 @@ export default async function CallsPage({ searchParams }: Props) {
   if (!(await isCurrentUserOwner())) notFound();
   const filter = parseCallsFilter((await searchParams).filter);
 
-  const [t, locale, calls, people, assignee] = await Promise.all([
+  const [t, locale, calls, people, assignee, dialLinks] = await Promise.all([
     getTranslations('pbx'),
     getLocale(),
     listRecentCalls(),
     listAssignableProfiles(),
     getMissedCallAssignee(),
+    listDialLinkStatus(),
   ]);
   const matches = await matchPhones([
     ...new Set(calls.flatMap((c) => (c.external_phone ? [c.external_phone] : []))),
@@ -61,6 +64,10 @@ export default async function CallsPage({ searchParams }: Props) {
     <div className="space-y-5">
       <PageHeader icon={<Phone />} title={t('pageTitle')} subtitle={t('pageSubtitle')} />
       <MissedCallAssigneeSelect people={people} current={assignee} />
+      <DialLinksSettings
+        people={people}
+        extensions={Object.fromEntries(dialLinks.map((d) => [d.userId, d.extension]))}
+      />
       <nav className="inline-flex items-center rounded-lg bg-neutral-100 p-0.5">
         {CALLS_FILTERS.map((f) => (
           <Link

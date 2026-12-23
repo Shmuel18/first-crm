@@ -94,6 +94,7 @@ const EXCLUDED_FROM_BACKUP: Record<string, string> = {
   schema_version: 'migration metadata',
   // secrets — must never be written to a backup file
   office_integrations: 'encrypted OAuth tokens',
+  pbx_dial_links: 'encrypted ClickCall extension secrets (mig 267) — owner re-pastes',
   // device-scoped / cosmetic / re-derivable
   push_subscriptions: 'device push endpoints — clients re-subscribe',
   case_block_preferences: 'per-user UI layout — cosmetic, re-derivable',

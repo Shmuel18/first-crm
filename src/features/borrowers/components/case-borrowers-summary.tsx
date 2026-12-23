@@ -4,6 +4,7 @@ import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { formatPersonName } from '@/lib/utils/person-name';
+import { DeskDialButton } from '@/features/pbx/components/desk-dial-button';
 
 import { buildMailLink, buildTelLink, buildWhatsAppLink } from '../domain/contact-links';
 
@@ -62,6 +63,7 @@ function SummaryCard({ row }: { row: SummaryBorrower }) {
                 <>
                   <QuickIconLink href={waLink} label={t('whatsapp')} icon={MessageCircle} accent="emerald" external />
                   <QuickIconLink href={telLink} label={t('call')} icon={Phone} accent="neutral" />
+                  <DeskDialButton phone={borrower.phone} />
                 </>
               )}
               {borrower.phone && <CopyValueButton value={borrower.phone} />}

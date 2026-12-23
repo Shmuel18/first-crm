@@ -11,6 +11,8 @@ import { Sidebar } from '@/components/layout/sidebar';
 import { Topbar } from '@/components/layout/topbar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AiAssistantGate } from '@/features/ai-assistant';
+import { DeskPhoneProvider } from '@/features/pbx/components/desk-phone-provider';
+import { currentUserHasDeskPhone } from '@/features/pbx/services/dial-links.service';
 import { InstallBanner } from '@/features/pwa/components/install-banner';
 import { TaskBadgeAppSync } from '@/features/tasks/components/task-badge-app-sync';
 import { TaskBadgeProvider } from '@/features/tasks/components/task-badge-provider';
@@ -24,10 +26,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Single RPC round-trip for is_admin + pending tasks + profile + notifications
   // (migration 066). `cache()` dedupes across AppLayout → Topbar → Sidebar so
   // each child reads the same envelope without re-firing the call.
-  const [bootstrap, rawLocale, t] = await Promise.all([
+  const [bootstrap, rawLocale, t, hasDeskPhone] = await Promise.all([
     getLayoutBootstrap(),
     getLocale(),
     getTranslations('nav'),
+    currentUserHasDeskPhone(),
   ]);
   const dir = getDirection(parseLocale(rawLocale));
 
@@ -44,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TooltipProvider>
+      <DeskPhoneProvider enabled={hasDeskPhone}>
       {/* The bootstrap counts SEED the badge; the provider keeps them honest
           between server renders (a soft navigation reuses this layout, so a
           task assigned by a colleague would otherwise never reach the rail). */}
@@ -113,6 +117,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </Suspense>
       </div>
       </TaskBadgeProvider>
+      </DeskPhoneProvider>
     </TooltipProvider>
   );
 }

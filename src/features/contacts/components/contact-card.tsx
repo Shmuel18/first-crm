@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { buildWhatsAppLink } from '@/features/borrowers/domain/contact-links';
 import { callAction } from '@/lib/actions/call-action';
+import { DeskDialButton } from '@/features/pbx/components/desk-dial-button';
 
 import { deleteContactAction } from '../actions/delete-contact';
 import { linkContactToCaseAction } from '../actions/link-contact-to-case';
@@ -106,6 +107,7 @@ export function ContactCard({ contact, cases, caseOptions, mergeOptions, banks, 
             {t('card.call')}
           </a>
         )}
+        <DeskDialButton phone={contact.phone} variant="chip" />
         {whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={action}>
             <MessageCircle className="size-3.5" aria-hidden="true" />

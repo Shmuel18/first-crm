@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { formatPersonName } from '@/lib/utils/person-name';
+import { DeskDialButton } from '@/features/pbx/components/desk-dial-button';
 
 import { ROLE_IN_CASE_VALUES } from '../schemas/borrower.schema';
 import { buildMailLink, buildTelLink, buildWhatsAppLink } from '../domain/contact-links';
@@ -140,6 +141,7 @@ export function CaseBorrowerCard({
                   external
                 />
                 <QuickIconLink href={telLink} label={t('call')} icon={Phone} accent="neutral" />
+                <DeskDialButton phone={localBorrower.phone} />
               </span>
             ) : null
           }

@@ -3984,6 +3984,29 @@
       "internal": "Internal — answered",
       "internal_missed": "Internal — no answer"
     },
-    "noRecording": "No recording"
+    "noRecording": "No recording",
+    "deskDial": "Dial from desk phone",
+    "deskDialing": "Your desk phone is dialing — it will answer on speaker",
+    "deskDialFailed": "Dialing through the PBX failed. Try again or dial manually",
+    "deskDialInvalidPhone": "This number can’t be dialed",
+    "deskDialNotConfigured": "No desk phone is set up for you — ask the owner",
+    "deskDialRateLimited": "Too many dials in a short time. Try again in a few minutes",
+    "dialLinksTitle": "Dial from desk phone",
+    "dialLinksCount": "{count, plural, =0 {none set up} one {1 employee set up} other {# employees set up}}",
+    "dialLinksHelp": "Paste each employee’s extension dial link from ClickCall. They then get a “Dial from desk phone” button next to phone numbers.",
+    "dialLinkSet": "Extension {extension}",
+    "dialLinkNotSet": "Not set",
+    "dialLinkAdd": "Set up",
+    "dialLinkReplace": "Replace",
+    "dialLinkRemove": "Remove",
+    "dialLinkTitle": "Desk phone — {name}",
+    "dialLinkHelp": "In ClickCall: IP phones → Edit next to the employee → “c2c link”. Copy the whole link and paste it here. It is stored encrypted and never shown again.",
+    "dialLinkExtension": "Extension",
+    "dialLinkField": "Dial link (c2c link)",
+    "dialLinkSaved": "Desk phone saved",
+    "dialLinkRemoved": "Desk phone removed",
+    "dialLinkInvalid": "That doesn’t look like a ClickCall dial link",
+    "dialLinkMissing": "Extension and link are both needed",
+    "dialLinkFailed": "Saving failed"
   }
 }

@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import type { CallKind, CallRowView } from '../domain/format-call';
 
+import { DeskDialButton } from './desk-dial-button';
+
 const ICON: Record<CallKind, typeof Phone> = {
   incoming: PhoneIncoming,
   outgoing: PhoneOutgoing,
@@ -73,6 +75,7 @@ export function CallsList({ rows, showClient = false }: Props) {
                     {c.phone}
                   </a>
                 )}
+                {c.phone && !c.internal && <DeskDialButton phone={c.phone} />}
               </div>
             </div>
             {c.recordingUrl && (
