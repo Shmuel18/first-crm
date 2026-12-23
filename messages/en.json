@@ -3801,6 +3801,12 @@
       "pickTitle": "Add a contact to the case",
       "empty": "No linked contacts",
       "remove": "Remove from case"
+    },
+    "clients": {
+      "chip": "Clients",
+      "subtitle": "Client",
+      "callLandline": "Call landline",
+      "cases": "Cases ({count})"
     }
   },
   "calendar": {

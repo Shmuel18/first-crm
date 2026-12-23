@@ -44,3 +44,27 @@ export type BankOption = { id: string; name: string };
 export function isContactKind(value: string): value is ContactKind {
   return (CONTACT_KINDS as readonly string[]).includes(value);
 }
+
+/** A client (borrower) as the contacts directory shows them: one entry per person across cases. */
+export type ClientListItem = {
+  /** One of the person's borrower ids — the card's URL key (never the national id). */
+  id: string;
+  borrowerIds: string[];
+  name: string;
+  phone: string | null;
+  landline: string | null;
+  email: string | null;
+  cases: ContactCaseSummary[];
+  activeCases: number;
+};
+
+/** One borrower-on-a-case row, before grouping by person. `groupKey` stays server-side. */
+export type ClientCaseRow = {
+  borrowerId: string;
+  groupKey: string;
+  name: string;
+  phone: string | null;
+  landline: string | null;
+  email: string | null;
+  case: ContactCaseSummary;
+};

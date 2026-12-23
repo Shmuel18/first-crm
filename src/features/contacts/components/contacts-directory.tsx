@@ -9,26 +9,36 @@ import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 
+import { filterClients } from '../domain/client-directory';
 import { filterContacts } from '../domain/contact-filter';
-import { CONTACT_KINDS, type BankOption, type ContactKind, type ContactListItem } from '../types';
+import { CONTACT_KINDS, type BankOption, type ClientListItem, type ContactKind, type ContactListItem } from '../types';
 
+import { ClientRow } from './client-row';
 import { ContactFormDialog } from './contact-form-dialog';
 import { ContactInitials } from './contact-initials';
 
 type Props = {
   contacts: ReadonlyArray<ContactListItem>;
+  clients: ReadonlyArray<ClientListItem>;
   selectedId: string | null;
   banks: ReadonlyArray<BankOption>;
 };
 
-/** The contacts list: search, a chip per group, one row per contact linking to its card. */
-export function ContactsDirectory({ contacts, selectedId, banks }: Props) {
+/** The contacts list: search, a chip per group (clients included), one row per entry linking to its card. */
+export function ContactsDirectory({ contacts, clients, selectedId, banks }: Props) {
   const t = useTranslations('contacts');
   const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<ContactKind | 'all'>('all');
+  const [kind, setKind] = useState<ContactKind | 'all' | 'clients'>('all');
   const [open, setOpen] = useState(false);
 
-  const visible = useMemo(() => filterContacts(contacts, kind, query), [contacts, kind, query]);
+  const visible = useMemo(
+    () => (kind === 'clients' ? [] : filterContacts(contacts, kind, query)),
+    [contacts, kind, query],
+  );
+  const visibleClients = useMemo(
+    () => (kind === 'all' || kind === 'clients' ? filterClients(clients, query) : []),
+    [clients, kind, query],
+  );
   const count = (k: ContactKind): number => contacts.filter((c) => c.kind === k).length;
   const chip = (active: boolean): string =>
     cn(
@@ -63,7 +73,10 @@ export function ContactsDirectory({ contacts, selectedId, banks }: Props) {
       </label>
       <div className="mb-2 flex flex-wrap gap-1.5">
         <button type="button" className={chip(kind === 'all')} onClick={() => setKind('all')}>
-          {t('all')} {contacts.length}
+          {t('all')} {contacts.length + clients.length}
+        </button>
+        <button type="button" className={chip(kind === 'clients')} onClick={() => setKind('clients')}>
+          {t('clients.chip')} {clients.length}
         </button>
         {CONTACT_KINDS.map((k) => (
           <button key={k} type="button" className={chip(kind === k)} onClick={() => setKind(k)}>
@@ -71,7 +84,7 @@ export function ContactsDirectory({ contacts, selectedId, banks }: Props) {
           </button>
         ))}
       </div>
-      {visible.length === 0 ? (
+      {visible.length + visibleClients.length === 0 ? (
         <p className="py-6 text-center text-xs text-neutral-500">{t('empty')}</p>
       ) : (
         <ul className="divide-y divide-neutral-100">
@@ -97,6 +110,9 @@ export function ContactsDirectory({ contacts, selectedId, banks }: Props) {
               </Link>
             </li>
           ))}
+          {visibleClients.map((c) => (
+            <ClientRow key={`client-${c.id}`} client={c} selected={c.id === selectedId} />
+          ))}
         </ul>
       )}
       <ContactFormDialog
@@ -104,7 +120,7 @@ export function ContactsDirectory({ contacts, selectedId, banks }: Props) {
         open={open}
         onOpenChange={setOpen}
         contact={null}
-        defaultKind={kind === 'all' ? 'banker' : kind}
+        defaultKind={kind === 'all' || kind === 'clients' ? 'banker' : kind}
         banks={banks}
       />
     </div>

@@ -3801,6 +3801,12 @@
       "pickTitle": "הוספת איש קשר לתיק",
       "empty": "אין אנשי קשר משויכים",
       "remove": "הסר מהתיק"
+    },
+    "clients": {
+      "chip": "לקוחות",
+      "subtitle": "לקוח",
+      "callLandline": "חיוג לנייח",
+      "cases": "תיקים ({count})"
     }
   },
   "calendar": {
