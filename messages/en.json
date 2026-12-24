@@ -2450,7 +2450,8 @@
       "agreement": "Engagement agreement",
       "contacts": "Contacts",
       "sentMessages": "Sent messages",
-      "deskPhones": "Desk phones"
+      "deskPhones": "Desk phones",
+      "contactCategories": "Contact categories"
     },
     "simulators": {
       "pageTitle": "Simulator settings",
@@ -2959,6 +2960,29 @@
           "drive_scope_missing": "You did not grant Drive access. Check all permissions on Google's consent screen.",
           "generic": "Connection failed. Try again or contact the developer."
         }
+      }
+    },
+    "contactCategories": {
+      "title": "Contact categories",
+      "subtitle": "The groups contacts are sorted into — add a category or rename one",
+      "new": "Add category",
+      "editTitle": "Edit category",
+      "builtIn": "Built-in",
+      "single": "({name})",
+      "count": "{count, plural, =0 {No contacts} one {1 contact} other {# contacts}}",
+      "deleteConfirm": "Delete the category \"{name}\"?",
+      "fields": {
+        "label_he": "Hebrew name (singular)",
+        "plural_he": "Hebrew name (plural)",
+        "label_en": "English name (singular)",
+        "plural_en": "English name (plural)"
+      },
+      "toast": {
+        "saved": "Category saved",
+        "deleted": "Category deleted",
+        "inUse": "This category still has contacts — move them to another category first",
+        "validation": "Fill in the singular and plural names",
+        "failed": "Something went wrong, try again"
       }
     }
   },

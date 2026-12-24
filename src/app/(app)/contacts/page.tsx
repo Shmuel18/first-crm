@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { ClientCard } from '@/features/contacts/components/client-card';
+import { ContactCategoriesProvider } from '@/features/contacts/components/contact-categories-context';
 import { ContactCard } from '@/features/contacts/components/contact-card';
 import { ContactsDirectory } from '@/features/contacts/components/contacts-directory';
 import {
@@ -11,6 +12,7 @@ import {
   listContactDirectory,
 } from '@/features/contacts/services/contacts.service';
 import { listClientDirectory } from '@/features/contacts/services/clients-directory.service';
+import { listContactCategories } from '@/features/contacts/services/contact-categories.service';
 import { listCaseOptions } from '@/features/tasks/services/tasks.service';
 import { userHasPermission } from '@/lib/auth/permissions';
 import { parseLocale } from '@/lib/i18n/direction';
@@ -22,8 +24,9 @@ type Props = { searchParams: Promise<{ id?: string; client?: string }> };
 export default async function ContactsPage({ searchParams }: Props) {
   const { id, client } = await searchParams;
   const tc = await getTranslations('common');
-  const [contacts, clients, banks, canManage, t, locale] = await Promise.all([
+  const [contacts, categories, clients, banks, canManage, t, locale] = await Promise.all([
     listContactDirectory(),
+    listContactCategories(),
     listClientDirectory(tc('noName')),
     listBankOptions(),
     userHasPermission('manage_lookups'),
@@ -37,6 +40,7 @@ export default async function ContactsPage({ searchParams }: Props) {
     : [[], []];
 
   return (
+    <ContactCategoriesProvider categories={categories}>
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div className={cn((selected || selectedClient) && 'hidden lg:block')}>
         <ContactsDirectory
@@ -76,5 +80,6 @@ export default async function ContactsPage({ searchParams }: Props) {
         </p>
       )}
     </div>
+    </ContactCategoriesProvider>
   );
 }

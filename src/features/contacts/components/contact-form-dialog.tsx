@@ -20,7 +20,9 @@ import { Input } from '@/components/ui/input';
 import { createContactAction } from '../actions/create-contact';
 import { updateContactAction } from '../actions/update-contact';
 import { CONTACT_ACTION_INITIAL, type ContactActionState } from '../schemas/contact.schema';
-import { CONTACT_KINDS, type BankOption, type ContactKind, type ProfessionalContact } from '../types';
+import type { BankOption, ContactKind, ProfessionalContact } from '../types';
+
+import { useContactCategories } from './contact-categories-context';
 
 type Props = {
   open: boolean;
@@ -44,6 +46,7 @@ function SubmitButton() {
 export function ContactFormDialog({ open, onOpenChange, contact, defaultKind, banks }: Props) {
   const t = useTranslations('contacts');
   const tc = useTranslations('common');
+  const { categories } = useContactCategories();
   const action = contact ? updateContactAction : createContactAction;
   const [state, formAction] = useActionState<ContactActionState, FormData>(
     action,
@@ -73,9 +76,9 @@ export function ContactFormDialog({ open, onOpenChange, contact, defaultKind, ba
           {contact && <input type="hidden" name="id" value={contact.id} />}
           <FormField label={t('fields.kind')} required error={errors.kind}>
             <NativeSelect name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-              {CONTACT_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`kinds.${k}`)}
+              {categories.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
                 </option>
               ))}
             </NativeSelect>

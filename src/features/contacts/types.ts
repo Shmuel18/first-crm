@@ -1,5 +1,7 @@
 import type { Database } from '@/types/database';
 
+import type { StoredContactCategory } from './schemas/contact-category.schema';
+
 export const CONTACT_KINDS = [
   'banker',
   'appraiser',
@@ -9,7 +11,15 @@ export const CONTACT_KINDS = [
   'referrer',
   'other',
 ] as const;
-export type ContactKind = (typeof CONTACT_KINDS)[number];
+export type BuiltInContactKind = (typeof CONTACT_KINDS)[number];
+/** What a contact's kind holds: a built-in kind or one of the office's own category keys. */
+export type ContactKind = string;
+
+/** A category as the UI shows it, names already resolved for the locale. */
+export type ContactCategory = { key: string; label: string; plural: string; builtIn: boolean };
+
+/** A category with its names in both languages, as Settings edits it. */
+export type EditableContactCategory = StoredContactCategory & { builtIn: boolean };
 
 /** The kinds a case names in its own free-text columns (and can be "sent to"). */
 export type CaseFieldKind = 'appraiser' | 'lawyer' | 'insurance_agent';
@@ -40,10 +50,6 @@ export type ContactCaseSummary = {
 export type CaseContactLink = { contactId: string; explicit: boolean };
 
 export type BankOption = { id: string; name: string };
-
-export function isContactKind(value: string): value is ContactKind {
-  return (CONTACT_KINDS as readonly string[]).includes(value);
-}
 
 /** A client (borrower) as the contacts directory shows them: one entry per person across cases. */
 export type ClientListItem = {

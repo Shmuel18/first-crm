@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import type { ContactListItem } from '../types';
 
+import { useContactCategories } from './contact-categories-context';
 import { ContactInitials } from './contact-initials';
 
 type Props = { contact: ContactListItem; selected: boolean };
@@ -16,6 +17,7 @@ type Props = { contact: ContactListItem; selected: boolean };
 /** A professional contact in the list: links to their card, with a desk-phone dial beside it. */
 export function ContactRow({ contact: c, selected }: Props) {
   const t = useTranslations('contacts');
+  const { labelOf } = useContactCategories();
   return (
     <li className="flex items-center gap-1">
       <Link
@@ -30,7 +32,7 @@ export function ContactRow({ contact: c, selected }: Props) {
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-neutral-900">{c.name}</span>
           <span className="block truncate text-xs text-neutral-500">
-            {[c.bankName ?? t(`kinds.${c.kind}`), c.branch && t('branchShort', { branch: c.branch }), t('casesCount', { count: c.activeCases })]
+            {[c.bankName ?? labelOf(c.kind), c.branch && t('branchShort', { branch: c.branch }), t('casesCount', { count: c.activeCases })]
               .filter(Boolean)
               .join(' · ')}
           </span>

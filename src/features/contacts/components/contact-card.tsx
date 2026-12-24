@@ -18,6 +18,7 @@ import { mergeContactsAction } from '../actions/merge-contacts';
 import type { BankOption, ContactCaseSummary, ContactListItem } from '../types';
 
 import { ContactCasesTable } from './contact-cases-table';
+import { useContactCategories } from './contact-categories-context';
 import { ContactFormDialog } from './contact-form-dialog';
 import { ContactInitials } from './contact-initials';
 import { PickFromListDialog, type PickOption } from './pick-from-list-dialog';
@@ -37,12 +38,13 @@ type Dialog = 'none' | 'edit' | 'link' | 'merge';
 /** One contact: details, quick actions, and every case it is on. */
 export function ContactCard({ contact, cases, caseOptions, mergeOptions, banks, canManage }: Props) {
   const t = useTranslations('contacts');
+  const { labelOf } = useContactCategories();
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>('none');
   const [pending, startTransition] = useTransition();
   const whatsapp = buildWhatsAppLink(contact.whatsapp ?? contact.phone);
   const linked = new Set(cases.map((c) => c.caseId));
-  const subtitle = [contact.role_title ?? t(`kinds.${contact.kind}`), contact.bankName, contact.branch && t('branchShort', { branch: contact.branch })]
+  const subtitle = [contact.role_title ?? labelOf(contact.kind), contact.bankName, contact.branch && t('branchShort', { branch: contact.branch })]
     .filter(Boolean)
     .join(' · ');
 

@@ -4602,6 +4602,7 @@ export type Database = {
           address_street: string | null
           ai_features: Json
           audit_log_retention_days: number
+          contact_categories: Json | null
           bank_account_bank: string | null
           bank_account_branch: string | null
           bank_account_name: string | null
@@ -4652,6 +4653,7 @@ export type Database = {
           address_street?: string | null
           ai_features?: Json
           audit_log_retention_days?: number
+          contact_categories?: Json | null
           bank_account_bank?: string | null
           bank_account_branch?: string | null
           bank_account_name?: string | null
@@ -4702,6 +4704,7 @@ export type Database = {
           address_street?: string | null
           ai_features?: Json
           audit_log_retention_days?: number
+          contact_categories?: Json | null
           bank_account_bank?: string | null
           bank_account_branch?: string | null
           bank_account_name?: string | null

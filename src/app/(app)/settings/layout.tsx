@@ -13,6 +13,7 @@ import {
   Plug,
   ScrollText,
   ShieldCheck,
+  Tags,
   Trash2,
   Upload,
   UserCog,
@@ -71,6 +72,7 @@ const NAV_SECTIONS: SettingsNavSection[] = [
       { href: '/settings/office', labelKey: 'office', icon: Building2, adminOnly: true },
       { href: '/settings/people', labelKey: 'people', icon: Users, adminOnly: true },
       { href: '/settings/banks', labelKey: 'banks', icon: Landmark, adminOnly: true },
+      { href: '/settings/contact-categories', labelKey: 'contactCategories', icon: Tags, adminOnly: true },
       // The directory is its own screen now (/contacts, in the sidebar); this
       // entry stays as the way in on a phone, whose bottom bar has no room.
       { href: '/contacts', labelKey: 'contacts', icon: BookUser },

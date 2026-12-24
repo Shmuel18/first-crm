@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { requiredShortString } from '@/lib/validators/form-primitives';
 
-import { CONTACT_KINDS } from '../types';
+import { CONTACT_CATEGORY_KEY } from './contact-category.schema';
 
 const optionalText = (max: number) =>
   z.preprocess(
@@ -11,7 +11,7 @@ const optionalText = (max: number) =>
   );
 
 export const ContactFormSchema = z.object({
-  kind: z.enum(CONTACT_KINDS, { error: 'common.errors.invalidEnum' }),
+  kind: z.string({ error: 'common.errors.invalidEnum' }).regex(CONTACT_CATEGORY_KEY, { error: 'common.errors.invalidEnum' }),
   name: requiredShortString(120),
   phone: optionalText(40),
   whatsapp: optionalText(40),

@@ -3,7 +3,6 @@ import { formatPersonName } from '@/lib/utils/person-name';
 
 import { sortContactCases } from '../domain/contact-cases';
 import {
-  isContactKind,
   type BankOption,
   type CaseContactLink,
   type ContactCaseSummary,
@@ -33,7 +32,7 @@ export async function listProfessionalContacts(): Promise<ProfessionalContact[]>
     console.error('[contacts] list failed', error.code);
     return [];
   }
-  return (data ?? []).flatMap((row) => (isContactKind(row.kind) ? [{ ...row, kind: row.kind }] : []));
+  return data ?? [];
 }
 
 /** Active lenders for the contact form's bank picker. */

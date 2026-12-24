@@ -9,9 +9,10 @@ import { cn } from '@/lib/utils';
 
 import { filterClients } from '../domain/client-directory';
 import { filterContacts } from '../domain/contact-filter';
-import { CONTACT_KINDS, type BankOption, type ClientListItem, type ContactKind, type ContactListItem } from '../types';
+import { type BankOption, type ClientListItem, type ContactKind, type ContactListItem } from '../types';
 
 import { ClientRow } from './client-row';
+import { useContactCategories } from './contact-categories-context';
 import { ContactFormDialog } from './contact-form-dialog';
 import { ContactRow } from './contact-row';
 
@@ -25,6 +26,7 @@ type Props = {
 /** The contacts list: search, a chip per group (clients included), one row per entry linking to its card. */
 export function ContactsDirectory({ contacts, clients, selectedId, banks }: Props) {
   const t = useTranslations('contacts');
+  const { categories } = useContactCategories();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<ContactKind | 'all' | 'clients'>('all');
   const [open, setOpen] = useState(false);
@@ -76,9 +78,9 @@ export function ContactsDirectory({ contacts, clients, selectedId, banks }: Prop
         <button type="button" className={chip(kind === 'clients')} onClick={() => setKind('clients')}>
           {t('clients.chip')} {clients.length}
         </button>
-        {CONTACT_KINDS.map((k) => (
-          <button key={k} type="button" className={chip(kind === k)} onClick={() => setKind(k)}>
-            {t(`kindsPlural.${k}`)} {count(k)}
+        {categories.map((c) => (
+          <button key={c.key} type="button" className={chip(kind === c.key)} onClick={() => setKind(c.key)}>
+            {c.plural} {count(c.key)}
           </button>
         ))}
       </div>
