@@ -20,6 +20,8 @@ export type PbxCallEvent = {
   recordingUrl: string | null;
   /** Extension-to-extension call legs (see internalLeg). Null otherwise. */
   internal: InternalLeg | null;
+  /** Number the PBX forwarded an incoming call to (see forwardedTo). */
+  forwardedTo: string | null;
 };
 
 /** What one leg of an internal call tells us (migration 265). */
@@ -42,6 +44,20 @@ function internalLeg(body: Record<string, unknown>, direction: string | null): I
     return { from: null, fromId: ext || null, to: agent };
   }
   return { from: agent, fromId: callee, to: null };
+}
+
+/**
+ * After hours ClickCall forwards an incoming call straight to a mobile, past
+ * the queue: that event has no queue and callee = extension = the mobile
+ * (seen on prod 2026-12-23). Returns its match key; null for any other call.
+ * Keep in sync with the backfill in 269_pbx_forwarded_to.sql.
+ */
+function forwardedTo(body: Record<string, unknown>, direction: string | null): string | null {
+  if (direction !== 'incoming' || field(body, 'queue')) return null;
+  const callee = field(body, 'callee');
+  if (!callee || callee !== field(body, 'extension')) return null;
+  const key = phoneMatchKey(callee);
+  return isExternalPhone(key) ? key : null;
 }
 
 /**
@@ -109,5 +125,6 @@ export function parsePbxCallEvent(body: unknown): PbxCallEvent | null {
     durationSec: duration && /^\d+$/.test(duration) ? Number(duration) : null,
     recordingUrl: field(body, 'recording_url'),
     internal,
+    forwardedTo: forwardedTo(body, direction),
   };
 }

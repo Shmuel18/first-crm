@@ -1,13 +1,13 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
-import { EXTERNAL_PHONE_OR_FILTER, type PbxCallEvent } from '../domain/pbx-call-event';
+import { EXTERNAL_PHONE_OR_FILTER, phoneMatchKey, type PbxCallEvent } from '../domain/pbx-call-event';
 import { closeNumber } from './pbx-followup.service';
 import type { PbxCall } from '../domain/missed-calls';
 
 // pbx_calls (migration 263) is service-role only (RLS on, no policies). Every
 // reader below is called AFTER the caller checked the user's permission.
 const PBX_CALL_COLUMNS =
-  'call_id, direction, status, ended, external_phone, agent, duration_sec, recording_url, started_at, internal_from, internal_from_id, internal_to' as const;
+  'call_id, direction, status, ended, external_phone, agent, duration_sec, recording_url, started_at, internal_from, internal_from_id, internal_to, forwarded_to' as const;
 
 const MISSED_WINDOW_DAYS = 30;
 const CASE_CALLS_LIMIT = 100;
@@ -30,6 +30,7 @@ export async function applyPbxCallEvent(e: PbxCallEvent, at: Date): Promise<void
     p_internal_from: e.internal?.from ?? null,
     p_internal_from_id: e.internal?.fromId ?? null,
     p_internal_to: e.internal?.to ?? null,
+    p_forwarded_to: e.forwardedTo,
   });
   if (error) console.error('[applyPbxCallEvent] merge failed', { code: error.code });
 }
@@ -137,4 +138,25 @@ export async function setMissedCallAssignee(userId: string | null): Promise<bool
     .eq('id', 1);
   if (error) console.error('[setMissedCallAssignee] update failed', { code: error.code });
   return !error;
+}
+
+/**
+ * Active staff by their profile phone (match key → name), to say whose mobile
+ * a call was forwarded to. Names only leave this module.
+ */
+export async function listStaffNamesByPhone(): Promise<Map<string, string>> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('profiles')
+    .select('first_name, last_name, phone')
+    .eq('is_active', true)
+    .not('phone', 'is', null);
+  if (error) console.error('[listStaffNamesByPhone] query failed', { code: error.code });
+  const m = new Map<string, string>();
+  for (const p of data ?? []) {
+    const key = p.phone ? phoneMatchKey(p.phone) : null;
+    const name = [p.first_name, p.last_name].filter(Boolean).join(' ');
+    if (key && name) m.set(key, name);
+  }
+  return m;
 }

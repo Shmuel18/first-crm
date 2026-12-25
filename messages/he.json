@@ -4039,6 +4039,8 @@
     "dialLinkRemoved": "הטלפון השולחני הוסר",
     "dialLinkInvalid": "זה לא נראה כמו קישור חיוג של ClickCall",
     "dialLinkMissing": "צריך מספר שלוחה וקישור",
-    "dialLinkFailed": "השמירה נכשלה"
+    "dialLinkFailed": "השמירה נכשלה",
+    "forwardedTo": "הועבר לנייד",
+    "forwardedToName": "הועבר לנייד של {name}"
   }
 }

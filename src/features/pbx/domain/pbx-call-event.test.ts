@@ -90,3 +90,21 @@ describe('internal (extension-to-extension) legs', () => {
     expect(parsePbxCallEvent({ ...leg, callee: '0527147927', agent: 'משה' })?.internal).toBeNull();
   });
 });
+
+describe('forwarded to a mobile (after hours)', () => {
+  it('no queue + callee = extension = a mobile → forwardedTo', () => {
+    const e = parsePbxCallEvent({
+      ...BLANK, line: '', queue: '', event: 'noanswer', status: 'no_answer', direction: 'incoming',
+      caller: '+972501234567', callee: '0539999999', extension: '0539999999',
+    });
+    expect(e).toMatchObject({ externalPhone: '0501234567', forwardedTo: '0539999999' });
+  });
+
+  it('a queued incoming call is not forwarded', () => {
+    const e = parsePbxCallEvent({
+      ...BLANK, event: 'end', status: 'answered', direction: 'incoming',
+      caller: '0501234567', callee: '97225681681', extension: '200',
+    });
+    expect(e?.forwardedTo).toBeNull();
+  });
+});

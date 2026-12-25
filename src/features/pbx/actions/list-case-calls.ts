@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 
 import { toCallRowView, type CallRowView } from '../domain/format-call';
 import { phoneMatchKey } from '../domain/pbx-call-event';
-import { listCallsForPhones } from '../services/pbx-calls.service';
+import { listCallsForPhones, listStaffNamesByPhone } from '../services/pbx-calls.service';
 
 const Schema = z.object({ caseId: z.uuid() });
 
@@ -43,13 +43,14 @@ export async function listCaseCallsAction(caseId: string): Promise<ListCaseCalls
     }
   }
 
-  const [calls, isOwner, locale] = await Promise.all([
+  const [calls, isOwner, locale, staffByPhone] = await Promise.all([
     listCallsForPhones([...phones]),
     isCurrentUserOwner(),
     getLocale(),
+    listStaffNamesByPhone(),
   ]);
   return {
     ok: true,
-    rows: calls.map((c) => toCallRowView(c, { locale, canHearRecordings: isOwner })),
+    rows: calls.map((c) => toCallRowView(c, { locale, canHearRecordings: isOwner, staffByPhone, showForwardedNumber: isOwner })),
   };
 }

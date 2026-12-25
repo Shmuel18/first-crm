@@ -17,7 +17,7 @@ import {
 } from '@/features/pbx/domain/format-call';
 import { matchPhones } from '@/features/pbx/services/call-matches.service';
 import { listDialLinkStatus } from '@/features/pbx/services/dial-links.service';
-import { getMissedCallAssignee, listRecentCalls } from '@/features/pbx/services/pbx-calls.service';
+import { getMissedCallAssignee, listRecentCalls, listStaffNamesByPhone } from '@/features/pbx/services/pbx-calls.service';
 import { listAssignableProfiles } from '@/features/tasks/services/tasks.service';
 import { isCurrentUserOwner } from '@/lib/auth/permissions';
 
@@ -36,13 +36,14 @@ export default async function CallsPage({ searchParams }: Props) {
   if (!(await isCurrentUserOwner())) notFound();
   const filter = parseCallsFilter((await searchParams).filter);
 
-  const [t, locale, calls, people, assignee, dialLinks] = await Promise.all([
+  const [t, locale, calls, people, assignee, dialLinks, staffByPhone] = await Promise.all([
     getTranslations('pbx'),
     getLocale(),
     listRecentCalls(),
     listAssignableProfiles(),
     getMissedCallAssignee(),
     listDialLinkStatus(),
+    listStaffNamesByPhone(),
   ]);
   const matches = await matchPhones([
     ...new Set(calls.flatMap((c) => (c.external_phone ? [c.external_phone] : []))),
@@ -55,6 +56,8 @@ export default async function CallsPage({ searchParams }: Props) {
         locale,
         canHearRecordings: true,
         internalNames,
+        staffByPhone,
+        showForwardedNumber: true,
         client: m?.kind === 'client' ? { name: m.name, caseId: m.caseId } : null,
       });
     })

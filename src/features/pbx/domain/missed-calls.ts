@@ -13,6 +13,8 @@ export type PbxCall = {
   internal_from: string | null;
   internal_from_id: string | null;
   internal_to: string | null;
+  /** Mobile the PBX forwarded an incoming call to (migration 269). */
+  forwarded_to: string | null;
 };
 
 /** Who a calling number belongs to, as far as the CURRENT user may see. */

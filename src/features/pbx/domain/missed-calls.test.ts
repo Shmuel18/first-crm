@@ -7,7 +7,7 @@ function call(over: Partial<PbxCall>): PbxCall {
   return {
     call_id: 'x', direction: 'incoming', status: 'no_answer', ended: true,
     external_phone: '0501111111', agent: null, duration_sec: null, recording_url: null,
-    started_at: '2026-12-21T10:00:00Z', internal_from: null, internal_from_id: null, internal_to: null, ...over,
+    started_at: '2026-12-21T10:00:00Z', internal_from: null, internal_from_id: null, internal_to: null, forwarded_to: null, ...over,
   };
 }
 

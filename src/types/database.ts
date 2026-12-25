@@ -4841,6 +4841,7 @@ export type Database = {
           ended: boolean
           ended_at: string | null
           external_phone: string | null
+          forwarded_to: string | null
           handled_at: string | null
           handled_by: string | null
           internal_from: string | null
@@ -4861,6 +4862,7 @@ export type Database = {
           ended?: boolean
           ended_at?: string | null
           external_phone?: string | null
+          forwarded_to?: string | null
           handled_at?: string | null
           handled_by?: string | null
           internal_from?: string | null
@@ -4881,6 +4883,7 @@ export type Database = {
           ended?: boolean
           ended_at?: string | null
           external_phone?: string | null
+          forwarded_to?: string | null
           handled_at?: string | null
           handled_by?: string | null
           internal_from?: string | null
@@ -6074,6 +6077,7 @@ export type Database = {
           p_duration_sec: number | null
           p_ended: boolean
           p_external_phone: string | null
+          p_forwarded_to?: string | null
           p_internal_from?: string | null
           p_internal_from_id?: string | null
           p_internal_to?: string | null

@@ -50,6 +50,9 @@ export type CallRowView = {
   client: { name: string; caseId: string } | null;
   /** Who called whom, for an extension-to-extension call. */
   internal: { from: string | null; to: string | null } | null;
+  /** The PBX sent the call on to a mobile: whose (staff name), or the number
+   *  when the viewer may see it. Null when it wasn't forwarded. */
+  forwarded: { name: string | null; phone: string | null } | null;
 };
 
 export function toCallRowView(
@@ -58,11 +61,16 @@ export function toCallRowView(
     started_at: string; duration_sec: number | null; agent: string | null;
     external_phone: string | null; recording_url: string | null;
     internal_from?: string | null; internal_from_id?: string | null; internal_to?: string | null;
+    forwarded_to?: string | null;
   },
   opts: {
     locale: string; canHearRecordings: boolean; client?: { name: string; caseId: string } | null;
     /** Internal id → person, learned from other calls (a leg may name only the id). */
     internalNames?: ReadonlyMap<string, string>;
+    /** Staff mobile (match key) → name, to say whose phone a call was forwarded to. */
+    staffByPhone?: ReadonlyMap<string, string>;
+    /** Show a forwarded-to number nobody on staff owns (owner screen only). */
+    showForwardedNumber?: boolean;
   },
 ): CallRowView {
   const rec = c.recording_url?.startsWith('https://') ? c.recording_url : null;
@@ -81,6 +89,12 @@ export function toCallRowView(
       ? {
           from: c.internal_from ?? (c.internal_from_id ? opts.internalNames?.get(c.internal_from_id) ?? null : null),
           to: c.internal_to ?? null,
+        }
+      : null,
+    forwarded: c.forwarded_to
+      ? {
+          name: opts.staffByPhone?.get(c.forwarded_to) ?? null,
+          phone: opts.showForwardedNumber ? c.forwarded_to : null,
         }
       : null,
   };

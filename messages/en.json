@@ -4039,6 +4039,8 @@
     "dialLinkRemoved": "Desk phone removed",
     "dialLinkInvalid": "That doesn’t look like a ClickCall dial link",
     "dialLinkMissing": "Extension and link are both needed",
-    "dialLinkFailed": "Saving failed"
+    "dialLinkFailed": "Saving failed",
+    "forwardedTo": "Forwarded to mobile",
+    "forwardedToName": "Forwarded to {name}'s mobile"
   }
 }

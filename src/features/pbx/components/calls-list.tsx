@@ -70,6 +70,18 @@ export function CallsList({ rows, showClient = false }: Props) {
                   <span className="tabular-nums">{t('durationLabel', { duration: c.durationLabel })}</span>
                 )}
                 {c.agent && !c.internal && <span>{t(AGENT_KEY[c.kind], { name: c.agent })}</span>}
+                {c.forwarded && (
+                  <span className="text-neutral-700">
+                    {c.forwarded.name
+                      ? t('forwardedToName', { name: c.forwarded.name })
+                      : t('forwardedTo')}
+                    {!c.forwarded.name && c.forwarded.phone && (
+                      <span dir="ltr" className="ms-1 tabular-nums">
+                        {c.forwarded.phone}
+                      </span>
+                    )}
+                  </span>
+                )}
                 {c.phone && (
                   <a href={`tel:${c.phone}`} dir="ltr" className="tabular-nums hover:underline">
                     {c.phone}
